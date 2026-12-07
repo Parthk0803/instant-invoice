@@ -540,10 +540,26 @@ async function pickContact() {
   } catch (e) { toast("Contact nahi chuna gaya"); }
 }
 
+/* Bill ki details link ke andar hi (# ke baad) — customer link kholkar invoice dekhta hai aur PDF download karta hai */
+function billLink(inv) {
+  const data = [1, SHOP.name, inv.no, inv.cust, inv.phone || "", Math.round(inv.ts / 1000), inv.items.map(i => [i.n, i.p])];
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+  const code = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return new URL("i.html", location.href).href.split("#")[0] + "#" + code;
+}
+
 function shareWA() {
   const inv = current;
-  const lines = inv.items.map(i => `• ${i.n} — ${rupee(i.p)}`).join("\n");
-  const msg = `Namaste ${inv.cust} ji 🙏\n\n*${SHOP.name}* se aapka invoice\nInvoice No: ${inv.no}\nTarikh: ${new Date(inv.ts).toLocaleDateString("en-IN")}\n\n${lines}\n\n*Total: ${rupee(sum(inv))}*\n\nDhanyavaad! Phir padhariye.`;
+  const msg = `🧾 *${SHOP.name}* – Invoice ${inv.no}
+
+Namaste ${inv.cust} ji 🙏
+Total: *${rupee(sum(inv))}*
+
+📄 Invoice dekhein / PDF download karein:
+${billLink(inv)}
+
+Dhanyavaad! Phir padhariye.`;
   inv.sent = true; save();
   const url = "https://wa.me/" + (inv.phone ? "91" + inv.phone : "") + "?text=" + encodeURIComponent(msg);
   if (!window.open(url, "_blank")) location.href = url;

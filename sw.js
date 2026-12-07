@@ -1,10 +1,11 @@
 /* Instant Invoice — service worker
    App ki files phone mein save karta hai, taaki app turant khule (net slow ho tab bhi).
    Koi file badlo to VERSION badha do, sabke phone mein naya version aa jayega. */
-const VERSION = "ii-v3";
+const VERSION = "ii-v4";
 const FILES = [
   "./",
   "index.html",
+  "i.html",
   "manifest.webmanifest",
   "icons/icon.svg",
   "icons/logo-compact-dark.svg",
@@ -41,8 +42,8 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate") {
     e.respondWith(
       fetch(req)
-        .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put("index.html", copy)); return res; })
-        .catch(() => caches.match("index.html"))
+        .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res; })
+        .catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match("index.html")))
     );
     return;
   }

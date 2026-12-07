@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Invoice</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F1A2E">
+<meta property="og:title" content="🧾 Aapka Invoice">
+<meta property="og:description" content="Tap karke invoice dekhein aur PDF download karein">
+<meta property="og:image" content="https://parthk0803.github.io/instant-invoice/icons/icon-512.png">
+<link rel="icon" href="icons/favicon-32.png">
+<!--
+  Customer ka invoice page.
+  Bill ki details link ke # ke baad hoti hain (kahin server par save nahi hoti).
+  "PDF Download" phone ke andar hi PDF banata hai — koi bahar ki service nahi.
+-->
+<style>
+@font-face{font-family:"Montserrat";src:url("fonts/montserrat-medium.woff") format("woff");font-weight:500}
+@font-face{font-family:"Montserrat";src:url("fonts/montserrat-semibold.woff") format("woff");font-weight:600}
+@font-face{font-family:"Montserrat";src:url("fonts/montserrat-bold.woff") format("woff");font-weight:700}
+@font-face{font-family:"Montserrat";src:url("fonts/montserrat-extrabold.woff") format("woff");font-weight:800}
+:root{--navy:#0F1A2E;--navy2:#1E2A44;--gold:#F59E0B;--saff:#EA580C;--text:#16213A;--muted:#6B7385;--line:#E7E9F0;
+  --grad:linear-gradient(135deg,#FBBF24 0%,#F59E0B 40%,#EA580C 100%)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Montserrat","Nirmala UI","Noto Sans Devanagari","Noto Sans Gujarati",system-ui,sans-serif;background:#E9ECF3;color:var(--text);
+  min-height:100dvh;padding:18px 14px calc(110px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+.paper{max-width:520px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 18px 50px rgba(15,26,46,.16)}
+.head{background:var(--navy);color:#fff;padding:22px 22px 20px;position:relative}
+.head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--grad)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.shop{font-size:23px;font-weight:800;line-height:1.15;word-break:break-word}
+.tag{font-size:11px;font-weight:700;letter-spacing:2.5px;background:var(--grad);color:var(--navy);padding:6px 10px;border-radius:8px;white-space:nowrap}
+.meta{display:flex;justify-content:space-between;gap:12px;margin-top:16px;font-size:12px;color:#B8C0D4}
+.meta b{display:block;color:#fff;font-size:14px;font-weight:700;margin-top:2px}
+.meta div:last-child{text-align:right}
+.to{padding:18px 22px;border-bottom:1px dashed var(--line)}
+.to small{font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--muted)}
+.to b{display:block;font-size:17px;margin-top:3px;word-break:break-word}
+.to span{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:11px;letter-spacing:1.2px;color:var(--muted);text-align:left;padding:12px 22px 8px;font-weight:700}
+th:last-child,td:last-child{text-align:right}
+td{padding:11px 22px;border-top:1px solid var(--line);vertical-align:top}
+td.n{color:var(--muted);width:42px;padding-right:0}
+td.i{word-break:break-word;font-weight:600}
+td:last-child{font-weight:700;white-space:nowrap}
+.total{margin:6px 16px 0;background:var(--navy);color:#fff;border-radius:14px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+.total span{font-size:13px;font-weight:700;letter-spacing:2px;color:#B8C0D4}
+.total b{font-size:24px;font-weight:800;color:var(--gold)}
+.thanks{text-align:center;padding:20px 22px 8px;font-size:14px;font-weight:600}
+.foot{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 22px 20px;font-size:10px;letter-spacing:1.5px;color:var(--muted);font-weight:600}
+.foot img{height:20px;background:var(--navy);padding:5px 9px;border-radius:7px;box-sizing:content-box}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(233,236,243,.92);backdrop-filter:blur(10px);display:flex;gap:10px;justify-content:center}
+.bar button{font:inherit;border:0;border-radius:14px;padding:16px 18px;font-size:16px;font-weight:700;cursor:pointer}
+.dl{flex:1;max-width:520px;background:var(--grad);color:var(--navy);box-shadow:0 10px 24px rgba(234,88,12,.3)}
+.sh{background:var(--navy);color:#fff;display:none}
+.can-share .sh{display:block}
+.dl:disabled{opacity:.6}
+.bad{max-width:420px;margin:80px auto;text-align:center;background:#fff;padding:30px;border-radius:18px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $ = id => document.getElementById(id);
+const rupee = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* link se bill padhna: [1, shop, no, cust, phone, ts(sec), [[item, price], ...]] */
+function readBill() {
+  try {
+    const raw = (location.hash.slice(1) || new URLSearchParams(location.search).get("d") || "").trim();
+    const b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64 + "===".slice((b64.length + 3) % 4));
+    const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+    if (a[0] !== 1 || !Array.isArray(a[6])) return null;
+    return { shop: String(a[1]), no: String(a[2]), cust: String(a[3]), phone: String(a[4] || ""),
+             date: new Date(a[5] * 1000), items: a[6].map(x => ({ n: String(x[0]), p: Number(x[1]) || 0 })) };
+  } catch (e) { return null; }
+}
+const B = readBill();
+const fmtDate = d => d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+const fmtTime = d => d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+const fmtPhone = p => p.length === 10 ? "+91 " + p.slice(0, 5) + " " + p.slice(5) : p;
+
+if (!B) {
+  $("app").innerHTML = '<div class="bad">⚠ Ye invoice link adhoora hai.<br><br><small>Dukaan se dobara link mangwaiye.</small></div>';
+} else {
+  const total = B.items.reduce((s, i) => s + i.p, 0);
+  document.title = B.shop + " – Invoice " + B.no;
+  $("app").innerHTML = `
+  <div class="paper">
+    <div class="head">
+      <div class="top"><div class="shop">${esc(B.shop)}</div><div class="tag">INVOICE</div></div>
+      <div class="meta"><div>Invoice No.<b>${esc(B.no)}</b></div><div>Date<b>${fmtDate(B.date)}</b></div></div>
+    </div>
+    <div class="to"><small>BILL TO</small><b>${esc(B.cust)}</b>${B.phone ? `<span>📱 ${fmtPhone(B.phone)}</span>` : ""}</div>
+    <table><tr><th>#</th><th>ITEM</th><th>PRICE</th></tr>
+      ${B.items.map((it, k) => `<tr><td class="n">${k + 1}</td><td class="i">${esc(it.n)}</td><td>${rupee(it.p)}</td></tr>`).join("")}
+    </table>
+    <div class="total"><span>TOTAL</span><b>${rupee(total)}</b></div>
+    <div class="thanks">Dhanyavaad! Phir padhariye 🙏</div>
+    <div class="foot">POWERED BY <img src="icons/logo-compact-dark.svg" alt="NARSIMHA TECH"></div>
+  </div>
+  <div class="bar"><button class="dl" id="dl" onclick="downloadPDF()">⬇ PDF Download</button><button class="sh" onclick="sharePDF()">Share</button></div>`;
+  B.total = total;
+  try { if (navigator.canShare && navigator.canShare({ files: [new File(["x"], "t.pdf", { type: "application/pdf" })] })) document.body.classList.add("can-share"); } catch (e) {}
+}
+
+/* ================= PDF (phone mein hi banti hai) =================
+   Invoice ko canvas par draw karke JPEG banate hain, phir use ek chhoti PDF file mein lapet dete hain.
+   Isse Hindi / Gujarati naam bhi bilkul sahi chhapte hain. */
+const FONT = '"Montserrat","Nirmala UI","Noto Sans Devanagari","Noto Sans Gujarati",sans-serif';
+const S = 2;                    // quality (A4 chaudai 595pt × 2)
+const W = 595 * S;
+
+function wrap(ctx, text, maxW) {
+  const words = String(text).split(/\s+/), lines = []; let line = "";
+  for (const w of words) {
+    const t = line ? line + " " + w : w;
+    if (ctx.measureText(t).width <= maxW || !line) line = t; else { lines.push(line); line = w; }
+  }
+  if (line) lines.push(line);
+  // bahut lamba ek shabd ho to tod do
+  return lines.flatMap(l => { if (ctx.measureText(l).width <= maxW) return [l]; const out = []; let c = "";
+    for (const ch of l) { if (ctx.measureText(c + ch).width > maxW && c) { out.push(c); c = ch; } else c += ch; } out.push(c); return out; });
+}
+
+function loadImg(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
+
+async function drawInvoice() {
+  try { await Promise.all([600, 700, 800].map(w => document.fonts.load(`${w} 20px Montserrat`))); } catch (e) {}
+  const logo = await loadImg("icons/logo-compact-dark.svg");
+  const c = document.createElement("canvas"), x = c.getContext("2d");
+  const f = (w, s) => (x.font = `${w} ${s * S}px ${FONT}`);
+  const M = 44 * S;             // side margin
+  const priceW = 120 * S, itemX = M + 34 * S, itemW = W - M - priceW - itemX;
+
+  // pehle item lines naap lo, taaki page ki lambai pata chale
+  c.width = W; c.height = 10; f(600, 12);
+  const rows = B.items.map(it => wrap(x, it.n, itemW));
+  f(800, 24); const shopLines = wrap(x, B.shop, W - 2 * M - 120 * S);
+  const headH = (70 + shopLines.length * 30 + 58) * S;
+  const itemsH = rows.reduce((h, r) => h + (r.length * 17 + 20) * S, 0);
+  const H = Math.max(842 * S, headH + (B.phone ? 98 : 80) * S + 36 * S + itemsH + 230 * S);
+  c.width = W; c.height = H;
+
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+  // header
+  x.fillStyle = "#0F1A2E"; x.fillRect(0, 0, W, headH);
+  const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, "#FBBF24"); g.addColorStop(.4, "#F59E0B"); g.addColorStop(1, "#EA580C");
+  x.fillStyle = g; x.fillRect(0, headH - 5 * S, W, 5 * S);
+  x.textBaseline = "alphabetic"; x.fillStyle = "#fff"; f(800, 24);
+  let y = 62 * S; shopLines.forEach(l => { x.fillText(l, M, y); y += 30 * S; });
+  // INVOICE tag
+  f(700, 11); const tw = x.measureText("I N V O I C E").width + 24 * S;
+  x.fillStyle = g; roundRect(x, W - M - tw, 40 * S, tw, 28 * S, 7 * S); x.fill();
+  x.fillStyle = "#0F1A2E"; x.fillText("I N V O I C E", W - M - tw + 12 * S, 58 * S);
+  // invoice no / date
+  y += 8 * S; f(500, 11); x.fillStyle = "#B8C0D4";
+  x.fillText("Invoice No.", M, y); x.textAlign = "right"; x.fillText("Date", W - M, y);
+  f(700, 14); x.fillStyle = "#fff"; x.textAlign = "left"; x.fillText(B.no, M, y + 20 * S);
+  x.textAlign = "right"; x.fillText(fmtDate(B.date) + "  ·  " + fmtTime(B.date), W - M, y + 20 * S); x.textAlign = "left";
+
+  // bill to
+  y = headH + 34 * S; f(700, 10); x.fillStyle = "#6B7385"; x.fillText("BILL TO", M, y);
+  f(700, 17); x.fillStyle = "#16213A"; x.fillText(B.cust, M, y + 24 * S);
+  if (B.phone) { f(500, 12); x.fillStyle = "#6B7385"; x.fillText(fmtPhone(B.phone), M, y + 44 * S); }
+  y += (B.phone ? 64 : 46) * S;
+  x.setLineDash([5 * S, 4 * S]); x.strokeStyle = "#D5D9E3"; x.lineWidth = S; line(x, M, y, W - M, y); x.setLineDash([]);
+
+  // table header
+  y += 30 * S; f(700, 10); x.fillStyle = "#6B7385";
+  x.fillText("#", M, y); x.fillText("ITEM", itemX, y); x.textAlign = "right"; x.fillText("PRICE", W - M, y); x.textAlign = "left";
+  y += 12 * S; x.strokeStyle = "#16213A"; x.lineWidth = 1.5 * S; line(x, M, y, W - M, y);
+
+  // items
+  x.strokeStyle = "#E7E9F0"; x.lineWidth = S;
+  B.items.forEach((it, k) => {
+    const top = y; y += 24 * S;
+    f(500, 12); x.fillStyle = "#6B7385"; x.fillText(String(k + 1), M, y);
+    f(600, 12); x.fillStyle = "#16213A"; rows[k].forEach((l, j) => x.fillText(l, itemX, y + j * 17 * S));
+    f(700, 12); x.textAlign = "right"; x.fillText(rupee(it.p), W - M, y); x.textAlign = "left";
+    y = top + (rows[k].length * 17 + 20) * S; line(x, M, y, W - M, y);
+  });
+
+  // total
+  y += 20 * S; x.fillStyle = "#0F1A2E"; roundRect(x, W / 2 - 10 * S, y, W / 2 + 10 * S - M, 54 * S, 10 * S); x.fill();
+  f(700, 12); x.fillStyle = "#B8C0D4"; x.fillText("TOTAL", W / 2 + 10 * S, y + 33 * S);
+  f(800, 21); x.fillStyle = "#F59E0B"; x.textAlign = "right"; x.fillText(rupee(B.total), W - M - 18 * S, y + 35 * S); x.textAlign = "left";
+
+  // footer
+  x.textAlign = "center"; f(600, 13); x.fillStyle = "#16213A";
+  x.fillText("Dhanyavaad! Phir padhariye", W / 2, H - 92 * S);
+  x.strokeStyle = "#E7E9F0"; line(x, M, H - 70 * S, W - M, H - 70 * S);
+  f(600, 8); x.fillStyle = "#6B7385"; x.fillText("POWERED BY", W / 2, H - 46 * S);
+  if (logo) {
+    const lh = 16 * S, lw = lh * (logo.width / logo.height || 5);
+    x.fillStyle = "#0F1A2E"; roundRect(x, W / 2 - lw / 2 - 9 * S, H - 38 * S, lw + 18 * S, lh + 10 * S, 6 * S); x.fill();
+    x.drawImage(logo, W / 2 - lw / 2, H - 33 * S, lw, lh);
+  } else { f(800, 10); x.fillText("NARSIMHA TECH", W / 2, H - 26 * S); }
+  x.textAlign = "left";
+  return c;
+}
+function line(x, a, b, c2, d) { x.beginPath(); x.moveTo(a, b); x.lineTo(c2, d); x.stroke(); }
+function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+
+/* JPEG ko ek-page ki PDF mein lapetna (bina kisi library ke) */
+function jpegToPdf(jpg, pxW, pxH) {
+  const pw = 595, ph = +(pxH * 595 / pxW).toFixed(2);
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = p => { const b = typeof p === "string" ? enc.encode(p) : p; parts.push(b); len += b.length; };
+  const obj = (n, body, stream) => { offs[n] = len; push(`${n} 0 obj\n${body}\n`); if (stream) { push("stream\n"); push(stream); push("\nendstream\n"); } push("endobj\n"); };
+  const content = enc.encode(`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`);
+  push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  obj(4, `<< /Type /XObject /Subtype /Image /Width ${pxW} /Height ${pxH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>`, jpg);
+  obj(5, `<< /Length ${content.length} >>`, content);
+  const xref = len;
+  push(`xref\n0 6\n0000000000 65535 f \n${[1, 2, 3, 4, 5].map(n => String(offs[n]).padStart(10, "0") + " 00000 n \n").join("")}`);
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: "application/pdf" });
+}
+
+let pdfCache = null;
+async function makePDF() {
+  if (pdfCache) return pdfCache;
+  const c = await drawInvoice();
+  const jpgBlob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.9));
+  const jpg = new Uint8Array(await jpgBlob.arrayBuffer());
+  const name = (B.shop.replace(/[^\wऀ-૿]+/g, "") || "Invoice") + "_" + B.no.replace(/[^\w-]+/g, "") + ".pdf";
+  return (pdfCache = { blob: jpegToPdf(jpg, c.width, c.height), name });
+}
+
+async function downloadPDF() {
+  const btn = $("dl"); btn.disabled = true; btn.textContent = "PDF ban rahi hai…";
+  try {
+    const { blob, name } = await makePDF();
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    btn.textContent = "✓ PDF Download ho gayi";
+  } catch (e) { btn.textContent = "⬇ PDF Download"; alert("PDF nahi ban payi, dobara koshish karein."); }
+  btn.disabled = false;
+}
+async function sharePDF() {
+  try { const { blob, name } = await makePDF();
+    await navigator.share({ files: [new File([blob], name, { type: "application/pdf" })], title: name });
+  } catch (e) {}
+}
+</script>
+</body>
+</html>
