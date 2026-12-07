@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512">
+<defs>
+  <linearGradient id="bga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26365A"/><stop offset="1" stop-color="#0B1220"/></linearGradient>
+  <radialGradient id="glowa" cx=".5" cy=".45" r=".5"><stop offset="0" stop-color="#F59E0B" stop-opacity=".22"/><stop offset="1" stop-color="#F59E0B" stop-opacity="0"/></radialGradient>
+  <linearGradient id="shafta" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#92400E"/><stop offset=".25" stop-color="#F59E0B"/><stop offset=".45" stop-color="#FDE68A"/><stop offset=".7" stop-color="#F59E0B"/><stop offset="1" stop-color="#B45309"/></linearGradient>
+  <linearGradient id="capa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#B45309"/></linearGradient>
+  <linearGradient id="riba" gradientUnits="userSpaceOnUse" x1="54" y1="64.3" x2="66" y2="55.2">
+    <stop offset="0" stop-color="#9A3412"/><stop offset=".22" stop-color="#EA580C"/><stop offset=".45" stop-color="#FDBA74"/><stop offset=".7" stop-color="#EA580C"/><stop offset="1" stop-color="#9A3412"/></linearGradient>
+  <clipPath id="rca"><polygon points="27,29 46,29 93,90.5 74,90.5"/></clipPath>
+  <clipPath id="lpa"><rect x="26" y="29" width="20" height="61.5"/></clipPath>
+  <filter id="sha" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
+</defs>
+<rect width="120" height="120" rx="28" fill="url(#bga)"/><rect width="120" height="120" rx="28" fill="url(#glowa)"/>
+<g>
+  <rect x="22" y="94" width="28" height="6" rx="1.5" fill="url(#capa)"/>
+  <rect x="24" y="90" width="24" height="4.5" rx="1" fill="url(#capa)"/>
+  <rect x="26" y="29" width="20" height="61.5" fill="url(#shafta)"/>
+  <g stroke="#000" stroke-opacity=".18" stroke-width="1">
+    <line x1="31" y1="31" x2="31" y2="89"/><line x1="36" y1="31" x2="36" y2="89"/><line x1="41" y1="31" x2="41" y2="89"/>
+  </g>
+  <g stroke="#fff" stroke-opacity=".35" stroke-width=".8">
+    <line x1="32.2" y1="31" x2="32.2" y2="89"/><line x1="37.2" y1="31" x2="37.2" y2="89"/>
+  </g>
+  <path d="M24 29 L26 25.5 H46 L48 29 Z" fill="url(#capa)"/>
+  <rect x="22" y="19.5" width="28" height="6.5" rx="1.5" fill="url(#capa)"/>
+</g>
+<g clip-path="url(#lpa)"><polygon points="27,29 46,29 93,90.5 74,90.5" transform="translate(2 3)" fill="#000" opacity=".55" filter="url(#sha)"/></g>
+<polygon points="27,29 46,29 93,90.5 74,90.5" fill="url(#riba)"/>
+<line x1="46" y1="29" x2="93" y2="90.5" stroke="#fff" stroke-opacity=".45" stroke-width=".8"/>
+<line x1="27" y1="29" x2="74" y2="90.5" stroke="#000" stroke-opacity=".25" stroke-width=".8"/>
+<g clip-path="url(#rca)"><rect x="66" y="26" width="10" height="70" fill="#000" opacity=".5" filter="url(#sha)"/></g>
+<g>
+  <rect x="70" y="94" width="28" height="6" rx="1.5" fill="url(#capa)"/>
+  <rect x="72" y="90" width="24" height="4.5" rx="1" fill="url(#capa)"/>
+  <rect x="74" y="29" width="20" height="61.5" fill="url(#shafta)"/>
+  <g stroke="#000" stroke-opacity=".18" stroke-width="1">
+    <line x1="79" y1="31" x2="79" y2="89"/><line x1="84" y1="31" x2="84" y2="89"/><line x1="89" y1="31" x2="89" y2="89"/>
+  </g>
+  <g stroke="#fff" stroke-opacity=".35" stroke-width=".8">
+    <line x1="80.2" y1="31" x2="80.2" y2="89"/><line x1="85.2" y1="31" x2="85.2" y2="89"/>
+  </g>
+  <path d="M72 29 L74 25.5 H94 L96 29 Z" fill="url(#capa)"/>
+  <rect x="70" y="19.5" width="28" height="6.5" rx="1.5" fill="url(#capa)"/>
+</g>
+</svg>

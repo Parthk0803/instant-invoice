@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Instant Invoice — NARSIMHA TECH",
+  "short_name": "Instant Invoice",
+  "description": "Seconds mein bill banaiye aur WhatsApp kariye",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B1220",
+  "theme_color": "#0F1A2E",
+  "lang": "hi",
+  "categories": ["business", "productivity", "finance"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
