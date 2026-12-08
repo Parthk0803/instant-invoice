@@ -30,6 +30,7 @@ body{font-family:"Montserrat","Nirmala UI","Noto Sans Devanagari","Noto Sans Guj
 .head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--grad)}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .shop{font-size:23px;font-weight:800;line-height:1.15;word-break:break-word}
+.smob{font-size:12px;color:#B8C0D4;margin-top:5px;font-weight:500}
 .tag{font-size:11px;font-weight:700;letter-spacing:2.5px;background:var(--grad);color:var(--navy);padding:6px 10px;border-radius:8px;white-space:nowrap}
 .meta{display:flex;justify-content:space-between;gap:12px;margin-top:16px;font-size:12px;color:#B8C0D4}
 .meta b{display:block;color:#fff;font-size:14px;font-weight:700;margin-top:2px}
@@ -76,7 +77,7 @@ function readBill() {
     const a = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
     if (a[0] !== 1 || !Array.isArray(a[6])) return null;
     return { shop: String(a[1]), no: String(a[2]), cust: String(a[3]), phone: String(a[4] || ""),
-             date: new Date(a[5] * 1000), items: a[6].map(x => ({ n: String(x[0]), p: Number(x[1]) || 0 })) };
+             date: new Date(a[5] * 1000), items: a[6].map(x => ({ n: String(x[0]), p: Number(x[1]) || 0 })), mob: String(a[7] || "") };
   } catch (e) { return null; }
 }
 const B = readBill();
@@ -92,7 +93,7 @@ if (!B) {
   $("app").innerHTML = `
   <div class="paper">
     <div class="head">
-      <div class="top"><div class="shop">${esc(B.shop)}</div><div class="tag">INVOICE</div></div>
+      <div class="top"><div><div class="shop">${esc(B.shop)}</div>${B.mob ? `<div class="smob">📞 ${fmtPhone(B.mob)}</div>` : ""}</div><div class="tag">INVOICE</div></div>
       <div class="meta"><div>Invoice No.<b>${esc(B.no)}</b></div><div>Date<b>${fmtDate(B.date)}</b></div></div>
     </div>
     <div class="to"><small>BILL TO</small><b>${esc(B.cust)}</b>${B.phone ? `<span>📱 ${fmtPhone(B.phone)}</span>` : ""}</div>
@@ -141,7 +142,7 @@ async function drawInvoice() {
   c.width = W; c.height = 10; f(600, 12);
   const rows = B.items.map(it => wrap(x, it.n, itemW));
   f(800, 24); const shopLines = wrap(x, B.shop, W - 2 * M - 120 * S);
-  const headH = (70 + shopLines.length * 30 + 58) * S;
+  const headH = (70 + shopLines.length * 30 + 58 + (B.mob ? 18 : 0)) * S;
   const itemsH = rows.reduce((h, r) => h + (r.length * 17 + 20) * S, 0);
   const H = Math.max(842 * S, headH + (B.phone ? 98 : 80) * S + 36 * S + itemsH + 230 * S);
   c.width = W; c.height = H;
@@ -153,6 +154,7 @@ async function drawInvoice() {
   x.fillStyle = g; x.fillRect(0, headH - 5 * S, W, 5 * S);
   x.textBaseline = "alphabetic"; x.fillStyle = "#fff"; f(800, 24);
   let y = 62 * S; shopLines.forEach(l => { x.fillText(l, M, y); y += 30 * S; });
+  if (B.mob) { f(500, 12); x.fillStyle = "#B8C0D4"; x.fillText(fmtPhone(B.mob), M, y - 6 * S); y += 18 * S; }
   // INVOICE tag
   f(700, 11); const tw = x.measureText("I N V O I C E").width + 24 * S;
   x.fillStyle = g; roundRect(x, W - M - tw, 40 * S, tw, 28 * S, 7 * S); x.fill();

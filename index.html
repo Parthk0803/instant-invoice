@@ -247,6 +247,12 @@ body.can-install .inst{display:flex!important}
 .step i{font-style:normal;width:28px;height:28px;border-radius:8px;background:var(--navy2);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex-shrink:0}
 .sheet .ok{margin-top:16px}
 .demo-note{text-align:center;font-size:10.5px;color:#64748B;margin-top:10px}
+.demo-note.shopnote{font-size:13px;color:#E2E8F0;font-weight:600}
+.mode-tag{display:inline-block;font-size:9px;font-weight:800;letter-spacing:1.5px;padding:3px 7px;border-radius:6px;background:var(--grad);color:var(--navy);margin-left:7px;vertical-align:3px}
+.mode-tag.demo{background:#334155;color:#E2E8F0}
+.trial-line{position:relative;z-index:1;margin-top:8px;font-size:12px;font-weight:600;color:var(--gold-l)}
+.trial-line.over{color:#FCA5A5}
+.trial-line:empty{display:none}
 </style>
 </head>
 <body>
@@ -272,7 +278,7 @@ body.can-install .inst{display:flex!important}
     <button class="btn-gold" type="submit">Login Karein
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     <div class="login-help">Password bhool gaye? Apne provider se sampark karein</div>
-    <div class="demo-note">DEMO: koi bhi username / password daal kar login karein</div>
+    <div class="demo-note" id="loginNote">DEMO: koi bhi username / password daal kar login karein</div>
     <button type="button" class="inst inst-chip" onclick="installApp()">📲 App Install Karein</button>
   </form>
   <div class="login-foot"><small>POWERED BY</small><img src="icons/logo-compact-dark.svg" alt="NARSIMHA TECH"></div>
@@ -283,11 +289,12 @@ body.can-install .inst{display:flex!important}
   <div class="scroll">
     <div class="hero">
       <div class="topbar">
-        <div class="shop"><div class="avatar">MS</div>
-          <div><small>Namaste 🙏</small><h2>My Shop</h2></div></div>
+        <div class="shop"><div class="avatar" id="hAv">MS</div>
+          <div><small>Namaste 🙏</small><h2><span id="hShop">My Shop</span><span class="mode-tag demo" id="modeTag">DEMO</span></h2></div></div>
         <button class="icon-btn" onclick="logout()" title="Logout"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
       </div>
       <div class="hero-date"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span id="today"></span></div>
+      <div class="trial-line" id="trialLine"></div>
     </div>
 
     <div class="stats">
@@ -361,8 +368,8 @@ body.can-install .inst{display:flex!important}
     <div class="paper">
       <div class="p-head">
         <div class="ttl">INVOICE</div>
-        <h2>MY SHOP</h2>
-        <p>Main Bazaar • +91 XXXXX XXXXX</p>
+        <h2 id="pShop">MY SHOP</h2>
+        <p id="pSub"></p>
       </div>
       <div class="p-strip"></div>
       <div class="p-body">
@@ -407,8 +414,37 @@ body.can-install .inst{display:flex!important}
 /* ===== Instant Invoice — PWA DEMO =====
    Demo mein data sirf isi phone (localStorage) mein save hota hai.
    Asli version mein ye server (database) se aayega. */
-const SHOP = { name: "My Shop", code: "MS" };
-const KEY_INV = "ii_invoices", KEY_AUTH = "ii_auth";
+/* ---------- dukaan (shop) ki setting ----------
+   Bina link ke khole to DEMO ("My Shop").
+   Admin har dukaan ko apna TRIAL link deta hai: ...?s=<code>  (tools/trial-link.html se banta hai)
+   Link mein: dukaan ka naam, mobile, invoice code, username, password, trial ki aakhri tarikh, admin ka number. */
+const KEY_SHOP = "ii_shop";
+function b64dec(t) {
+  const b = t.replace(/-/g, "+").replace(/_/g, "/");
+  const bin = atob(b + "===".slice((b.length + 3) % 4));
+  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+}
+function loadShop() {
+  const q = new URLSearchParams(location.search).get("s");
+  if (q) {
+    try {
+      const o = JSON.parse(b64dec(q));
+      if (o && o.v === 1 && o.n && o.u && o.p) {
+        const old = localStorage.getItem(KEY_SHOP), now = JSON.stringify(o);
+        if (old !== now) { localStorage.setItem(KEY_SHOP, now); localStorage.removeItem("ii_auth"); }
+      }
+    } catch (e) {}
+  }
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY_SHOP));
+    if (o && o.n) return { mode: "trial", name: o.n, code: o.c || "INV", mob: o.m || "", user: o.u, pass: o.p, exp: o.e || "", adm: o.a || "" };
+  } catch (e) {}
+  return { mode: "demo", name: "My Shop", code: "MS", mob: "", user: "", pass: "", exp: "", adm: "" };
+}
+const SHOP = loadShop();
+const daysLeft = () => SHOP.exp ? Math.ceil((new Date(SHOP.exp + "T23:59:59") - Date.now()) / 864e5) : 999;
+const expired = () => SHOP.mode === "trial" && daysLeft() < 1;
+const KEY_INV = SHOP.mode === "trial" ? "ii_inv_" + SHOP.user : "ii_invoices", KEY_AUTH = "ii_auth";
 const $ = id => document.getElementById(id);
 const rupee = n => "₹" + Number(n || 0).toLocaleString("en-IN");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -437,6 +473,9 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add
 function doLogin(e) {
   e.preventDefault();
   if (!$("un").value.trim() || !$("pw").value) { toast("Username aur password daaliye"); return; }
+  if (SHOP.mode === "trial" && ($("un").value.trim().toLowerCase() !== SHOP.user.toLowerCase() || $("pw").value !== SHOP.pass)) {
+    toast("❌ Username ya password galat hai"); return;
+  }
   localStorage.setItem(KEY_AUTH, "1");
   go("home", false); toast("Swagat hai, " + SHOP.name + "! 🙏");
 }
@@ -467,6 +506,7 @@ function renderHome() {
 
 /* ---------- create ---------- */
 function newInvoice() {
+  if (expired()) { trialOver(); return; }
   $("cust").value = ""; $("phone").value = ""; $("items").innerHTML = ""; $("err").textContent = "";
   $("nextNo").textContent = nextNo();
   addItem(true); go("create"); setTimeout(() => $("cust").focus(), 300);
@@ -542,7 +582,7 @@ async function pickContact() {
 
 /* Bill ki details link ke andar hi (# ke baad) — customer link kholkar invoice dekhta hai aur PDF download karta hai */
 function billLink(inv) {
-  const data = [1, SHOP.name, inv.no, inv.cust, inv.phone || "", Math.round(inv.ts / 1000), inv.items.map(i => [i.n, i.p])];
+  const data = [1, SHOP.name, inv.no, inv.cust, inv.phone || "", Math.round(inv.ts / 1000), inv.items.map(i => [i.n, i.p]), SHOP.mob];
   const bytes = new TextEncoder().encode(JSON.stringify(data));
   let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
   const code = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -578,6 +618,36 @@ async function installApp() {
   else toast("Browser menu (⋮) se 'Install app' / 'Add to Home screen' chuniye");
 }
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+
+/* ---------- dukaan ka naam screen par + trial ---------- */
+function initials(name) {
+  const w = name.replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/).filter(Boolean);
+  return ((w.length > 1 ? w[0][0] + w[1][0] : (w[0] || "").slice(0, 2)) || name.trim().slice(0, 1)).toUpperCase();
+}
+function applyShop() {
+  $("hShop").textContent = SHOP.name;
+  $("hAv").textContent = initials(SHOP.name);
+  $("pShop").textContent = SHOP.name.toUpperCase();
+  $("pSub").textContent = SHOP.mob ? "📞 +91 " + fmtPhone(SHOP.mob) : "";
+  const tag = $("modeTag");
+  tag.textContent = SHOP.mode === "trial" ? "TRIAL" : "DEMO"; tag.classList.toggle("demo", SHOP.mode !== "trial");
+  if (SHOP.mode === "trial") {
+    $("loginNote").textContent = "🏪 " + SHOP.name; $("loginNote").classList.add("shopnote");
+    const d = daysLeft(), tl = $("trialLine");
+    if (SHOP.exp) {
+      tl.textContent = d < 1 ? "⛔ Trial khatam ho gaya — renew ke liye sampark karein" : "⏳ Free trial: " + d + " din baaki";
+      tl.classList.toggle("over", d < 1);
+    }
+  }
+}
+function trialOver() {
+  const msg = "Aapka free trial khatam ho gaya hai.\nNaye bill banane ke liye plan renew karein.\n\n(Purane bill aap abhi bhi dekh sakte hain)";
+  if (SHOP.adm && confirm(msg + "\n\nAbhi WhatsApp par sampark karein?")) {
+    const t = "Namaste, mera Instant Invoice trial khatam ho gaya hai (Dukaan: " + SHOP.name + "). Mujhe plan renew karna hai.";
+    location.href = "https://wa.me/91" + SHOP.adm + "?text=" + encodeURIComponent(t);
+  } else if (!SHOP.adm) alert(msg);
+}
+applyShop();
 
 /* ---------- start ---------- */
 if (localStorage.getItem(KEY_AUTH)) go("home", false);
