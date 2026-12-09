@@ -253,6 +253,28 @@ body.can-install .inst{display:flex!important}
 .trial-line{position:relative;z-index:1;margin-top:8px;font-size:12px;font-weight:600;color:var(--gold-l)}
 .trial-line.over{color:#FCA5A5}
 .trial-line:empty{display:none}
+/* ---- Aaj ka Post ---- */
+.post-card{margin:14px 16px 0;width:calc(100% - 32px);display:flex;align-items:center;gap:14px;text-align:left;background:linear-gradient(135deg,#1E2A44,#0F1A2E);color:#fff;border-radius:20px;padding:16px;box-shadow:0 10px 24px rgba(15,26,46,.25);position:relative;overflow:hidden}
+.post-card::after{content:"";position:absolute;right:-26px;top:-26px;width:110px;height:110px;border-radius:50%;border:14px solid rgba(245,158,11,.15)}
+.post-card .pi{width:52px;height:52px;border-radius:15px;background:var(--grad);display:grid;place-items:center;font-size:26px;flex-shrink:0}
+.post-card .tx{flex:1;min-width:0}.post-card b{font-size:16px;font-weight:800;display:block}
+.post-card small{font-size:11.5px;color:#CBD5E1;font-weight:500}
+.post-card .go{font-size:12px;font-weight:800;color:var(--navy);background:var(--gold-l);padding:8px 12px;border-radius:10px;white-space:nowrap;position:relative;z-index:1}
+.days{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.days button{flex-shrink:0;min-width:58px;padding:9px 10px;border-radius:14px;background:#fff;border:1.5px solid var(--line);font-weight:700;font-size:13px;color:var(--text);line-height:1.15}
+.days button small{display:block;font-size:9.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.days button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.days button.on small{color:var(--gold-l)}
+.szt{display:flex;margin:12px 16px 0;background:#E7E9F0;border-radius:12px;padding:4px}
+.szt button{flex:1;padding:10px;border-radius:9px;font-weight:700;font-size:13px;color:var(--muted)}
+.szt button.on{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(15,26,46,.1)}
+.pv{margin:14px 16px 0;display:flex;justify-content:center;min-height:200px;position:relative}
+.pv img{width:100%;max-height:62vh;object-fit:contain;border-radius:16px;box-shadow:0 14px 34px rgba(15,26,46,.25);transition:opacity .2s}
+.pv img.ld{opacity:.35}
+.shuf{display:block;margin:14px auto 0;font-weight:700;font-size:14px;color:var(--gold-d);background:#FFF7ED;border:1.5px solid #FED7AA;padding:11px 18px;border-radius:12px}
+.post-note{text-align:center;font-size:11px;color:var(--muted);margin:10px 16px 0}
+.paybar .btn-line2{padding:16px 18px;border-radius:14px;background:var(--bg);font-weight:700;color:var(--navy);font-size:15px}
 </style>
 </head>
 <body>
@@ -278,7 +300,7 @@ body.can-install .inst{display:flex!important}
     <button class="btn-gold" type="submit">Login Karein
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     <div class="login-help">Password bhool gaye? Apne provider se sampark karein</div>
-    <div class="demo-note" id="loginNote">DEMO: koi bhi username / password daal kar login karein</div>
+    <div class="demo-note shopnote" id="loginNote">🏪 KP Mobile Shop</div>
     <button type="button" class="inst inst-chip" onclick="installApp()">📲 App Install Karein</button>
   </form>
   <div class="login-foot"><small>POWERED BY</small><img src="icons/logo-compact-dark.svg" alt="NARSIMHA TECH"></div>
@@ -290,7 +312,7 @@ body.can-install .inst{display:flex!important}
     <div class="hero">
       <div class="topbar">
         <div class="shop"><div class="avatar" id="hAv">MS</div>
-          <div><small>Namaste 🙏</small><h2><span id="hShop">My Shop</span><span class="mode-tag demo" id="modeTag">DEMO</span></h2></div></div>
+          <div><small>Namaste 🙏</small><h2><span id="hShop">KP Mobile Shop</span><span class="mode-tag" id="modeTag" style="display:none">TRIAL</span></h2></div></div>
         <button class="icon-btn" onclick="logout()" title="Logout"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
       </div>
       <div class="hero-date"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span id="today"></span></div>
@@ -309,6 +331,12 @@ body.can-install .inst{display:flex!important}
     <button class="cta" onclick="newInvoice()">
       <div><h3>Naya Invoice Banaiye</h3><p>Customer ka naam, item aur price — bas!</p></div>
       <div class="plus"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+    </button>
+
+    <button class="post-card" onclick="openPosts()">
+      <div class="pi">📸</div>
+      <div class="tx"><b>Aaj ka Post</b><small>Dukaan ki branding — 1 click mein WhatsApp Status</small></div>
+      <span class="go">Banaiye →</span>
     </button>
 
     <div class="sec-h"><h4 id="listTitle">Haal ke Invoice</h4><a href="#" id="allLink" onclick="toggleAll();return false">Sab dekhein →</a></div>
@@ -397,6 +425,26 @@ body.can-install .inst{display:flex!important}
   </div>
 </section>
 
+<!-- ============ 5. AAJ KA POST ============ -->
+<section class="screen" id="posts">
+  <div class="bar">
+    <button class="back" onclick="history.back()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16213A" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h3>Aaj ka Post 📸</h3>
+  </div>
+  <div class="scroll">
+    <div class="days" id="days"></div>
+    <div class="szt"><button class="on" id="szSq" onclick="setPostSize(false)">⬛ Post (Square)</button><button id="szSt" onclick="setPostSize(true)">📱 Status</button></div>
+    <div class="pv"><img id="postImg" alt="Aaj ka post"></div>
+    <button class="shuf" onclick="shufflePost()">🔄 Doosra design</button>
+    <div class="post-note">Har din naya post • Har hafte naya product, offer aur rang</div>
+    <div style="height:20px"></div>
+  </div>
+  <div class="paybar">
+    <button class="btn-line2" onclick="downloadPost()">⬇ Save</button>
+    <button class="btn-gold" onclick="sharePost()">📤 WhatsApp / Share</button>
+  </div>
+</section>
+
 <div class="toast" id="toast"></div>
 </div>
 
@@ -415,7 +463,7 @@ body.can-install .inst{display:flex!important}
    Demo mein data sirf isi phone (localStorage) mein save hota hai.
    Asli version mein ye server (database) se aayega. */
 /* ---------- dukaan (shop) ki setting ----------
-   Bina link ke khole to DEMO ("My Shop").
+   Bina link ke khole to DEMO account: "KP Mobile Shop" (username kpmobile / password kp@123).
    Admin har dukaan ko apna TRIAL link deta hai: ...?s=<code>  (tools/trial-link.html se banta hai)
    Link mein: dukaan ka naam, mobile, invoice code, username, password, trial ki aakhri tarikh, admin ka number. */
 const KEY_SHOP = "ii_shop";
@@ -431,7 +479,7 @@ function loadShop() {
       const o = JSON.parse(b64dec(q));
       if (o && o.v === 1 && o.n && o.u && o.p) {
         const old = localStorage.getItem(KEY_SHOP), now = JSON.stringify(o);
-        if (old !== now) { localStorage.setItem(KEY_SHOP, now); localStorage.removeItem("ii_auth"); }
+        if (old !== now) { localStorage.setItem(KEY_SHOP, now); localStorage.removeItem("ii_auth_" + o.u); }
       }
     } catch (e) {}
   }
@@ -439,12 +487,13 @@ function loadShop() {
     const o = JSON.parse(localStorage.getItem(KEY_SHOP));
     if (o && o.n) return { mode: "trial", name: o.n, code: o.c || "INV", mob: o.m || "", user: o.u, pass: o.p, exp: o.e || "", adm: o.a || "" };
   } catch (e) {}
-  return { mode: "demo", name: "My Shop", code: "MS", mob: "", user: "", pass: "", exp: "", adm: "" };
+  // Demo account (bina trial link ke): asli account jaisa, sirf sahi username/password se login
+  return { mode: "demo", name: "KP Mobile Shop", code: "KP", mob: "9876543210", user: "kpmobile", pass: "kp@123", exp: "", adm: "" };
 }
 const SHOP = loadShop();
 const daysLeft = () => SHOP.exp ? Math.ceil((new Date(SHOP.exp + "T23:59:59") - Date.now()) / 864e5) : 999;
 const expired = () => SHOP.mode === "trial" && daysLeft() < 1;
-const KEY_INV = SHOP.mode === "trial" ? "ii_inv_" + SHOP.user : "ii_invoices", KEY_AUTH = "ii_auth";
+const KEY_INV = "ii_inv_" + SHOP.user, KEY_AUTH = "ii_auth_" + SHOP.user;
 const $ = id => document.getElementById(id);
 const rupee = n => "₹" + Number(n || 0).toLocaleString("en-IN");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -461,11 +510,11 @@ let current = null, showingAll = false;
 let screen = "login";
 function go(id, push = true) {
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
-  if (push && (id === "create" || id === "view") && screen !== id) history.pushState({ s: id }, "");
+  if (push && (id === "create" || id === "view" || id === "posts") && screen !== id) history.pushState({ s: id }, "");
   screen = id;
   if (id === "home") renderHome();
 }
-addEventListener("popstate", () => { if (screen === "create" || screen === "view") go("home", false); });
+addEventListener("popstate", () => { if (screen === "create" || screen === "view" || screen === "posts") go("home", false); });
 
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2200); }
 
@@ -473,7 +522,7 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add
 function doLogin(e) {
   e.preventDefault();
   if (!$("un").value.trim() || !$("pw").value) { toast("Username aur password daaliye"); return; }
-  if (SHOP.mode === "trial" && ($("un").value.trim().toLowerCase() !== SHOP.user.toLowerCase() || $("pw").value !== SHOP.pass)) {
+  if (($("un").value.trim().toLowerCase() !== SHOP.user.toLowerCase() || $("pw").value !== SHOP.pass)) {
     toast("❌ Username ya password galat hai"); return;
   }
   localStorage.setItem(KEY_AUTH, "1");
@@ -605,6 +654,36 @@ Dhanyavaad! Phir padhariye.`;
   if (!window.open(url, "_blank")) location.href = url;
 }
 
+/* ---------- Aaj ka Post (post.js) ---------- */
+const PST = { day: 0, shuffle: 0, story: false, blob: null, busy: 0 };
+const DAY_SHORT = ["Ravi", "Som", "Mangal", "Budh", "Guru", "Shukra", "Shani"];
+function dateForDay(d) { const now = new Date(), dt = new Date(now); dt.setDate(now.getDate() - ((now.getDay() + 6) % 7) + ((d + 6) % 7)); return dt; }
+function renderDays() {
+  const today = new Date().getDay();
+  $("days").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<button class="${d === PST.day ? "on" : ""}" onclick="pickDay(${d})">${DAY_SHORT[d]}<small>${d === today ? "Aaj" : dateForDay(d).getDate() + " " + dateForDay(d).toLocaleDateString("en-IN", { month: "short" })}</small></button>`).join("");
+}
+function openPosts() { PST.day = new Date().getDay(); PST.shuffle = 0; renderDays(); go("posts"); drawPost(); }
+function pickDay(d) { PST.day = d; PST.shuffle = 0; renderDays(); drawPost(); }
+function setPostSize(st) { PST.story = st; $("szSq").classList.toggle("on", !st); $("szSt").classList.toggle("on", st); drawPost(); }
+function shufflePost() { PST.shuffle++; drawPost(); }
+async function drawPost() {
+  const id = ++PST.busy, img = $("postImg"); img.classList.add("ld");
+  const c = await makePost(dateForDay(PST.day), PST.shuffle, PST.story);
+  c.toBlob(b => { if (id !== PST.busy) return; PST.blob = b; if (img.src) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(b); img.classList.remove("ld"); }, "image/png");
+}
+const postName = () => (POST_SHOP.name.replace(/\W+/g, "") || "Post") + "_" + DAY_SHORT[PST.day] + (PST.story ? "_status" : "") + ".png";
+function downloadPost() {
+  if (!PST.blob) return;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(PST.blob); a.download = postName();
+  document.body.appendChild(a); a.click(); a.remove(); toast("✓ Photo save ho gayi");
+}
+async function sharePost() {
+  if (!PST.blob) return;
+  const f = new File([PST.blob], postName(), { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) {} }
+  else { downloadPost(); toast("Photo save ho gayi — WhatsApp Status mein gallery se lagaiye"); }
+}
+
 /* ---------- install (PWA) ---------- */
 let deferred = null;
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
@@ -622,6 +701,7 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
 /* ---------- dukaan ka naam screen par + trial ---------- */
 function initials(name) {
   const w = name.replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/).filter(Boolean);
+  if (w[0] && /^[A-Z0-9]{2,3}$/.test(w[0])) return w[0];   // "KP Mobile Shop" -> KP
   return ((w.length > 1 ? w[0][0] + w[1][0] : (w[0] || "").slice(0, 2)) || name.trim().slice(0, 1)).toUpperCase();
 }
 function applyShop() {
@@ -630,9 +710,9 @@ function applyShop() {
   $("pShop").textContent = SHOP.name.toUpperCase();
   $("pSub").textContent = SHOP.mob ? "📞 +91 " + fmtPhone(SHOP.mob) : "";
   const tag = $("modeTag");
-  tag.textContent = SHOP.mode === "trial" ? "TRIAL" : "DEMO"; tag.classList.toggle("demo", SHOP.mode !== "trial");
+  tag.style.display = SHOP.mode === "trial" ? "" : "none";
+  $("loginNote").textContent = "🏪 " + SHOP.name;
   if (SHOP.mode === "trial") {
-    $("loginNote").textContent = "🏪 " + SHOP.name; $("loginNote").classList.add("shopnote");
     const d = daysLeft(), tl = $("trialLine");
     if (SHOP.exp) {
       tl.textContent = d < 1 ? "⛔ Trial khatam ho gaya — renew ke liye sampark karein" : "⏳ Free trial: " + d + " din baaki";
@@ -653,5 +733,6 @@ applyShop();
 if (localStorage.getItem(KEY_AUTH)) go("home", false);
 setTimeout(() => $("splash").classList.add("hide"), 1300);
 </script>
+<script src="post.js"></script>
 </body>
 </html>
