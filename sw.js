@@ -1,7 +1,7 @@
 /* Instant Invoice — service worker
    App ki files phone mein save karta hai, taaki app turant khule (net slow ho tab bhi).
    Koi file badlo to VERSION badha do, sabke phone mein naya version aa jayega. */
-const VERSION = "ii-v7";
+const VERSION = "ii-v9";
 const FILES = [
   "./",
   "index.html",
