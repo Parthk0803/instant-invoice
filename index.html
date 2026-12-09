@@ -596,6 +596,7 @@ body.can-install .inst{display:flex!important}
     <div class="acct-top"><div class="avatar" id="aAv">KP</div><div><b id="aName">KP Mobile Shop</b><small id="aUser">@kpmobile</small></div></div>
     <div class="mrow" id="aPlanRow"><div class="mi"><svg class="ico" width="19" height="19"><use href="#i-hourglass"/></svg></div><span>Plan</span><em id="aPlan">Active</em></div>
     <div class="mrow"><div class="mi"><svg class="ico" width="19" height="19"><use href="#i-bill"/></svg></div><span>Kul Invoice</span><em id="aCount">0</em></div>
+    <button class="mrow" id="aSyncRow" onclick="flushQueue(true)"><div class="mi"><svg class="ico" width="19" height="19"><use href="#i-refresh"/></svg></div><span>Online Backup</span><em id="aSync">—</em></button>
     <button class="mrow inst" onclick="closeSheet('acct');installApp()"><div class="mi"><svg class="ico" width="19" height="19"><use href="#i-install"/></svg></div><span>App Install Karein</span><svg class="ico" width="18" height="18"><use href="#i-chev"/></svg></button>
     <button class="mrow" id="aHelp" onclick="contactAdmin()"><div class="mi"><svg class="ico" width="19" height="19"><use href="#i-help"/></svg></div><span>Madad / Sampark</span><svg class="ico" width="18" height="18"><use href="#i-chev"/></svg></button>
     <button class="mrow red" onclick="logout()"><div class="mi"><svg class="ico" width="19" height="19"><use href="#i-logout"/></svg></div><span>Logout</span></button>
@@ -652,12 +653,17 @@ function loadShop() {
   }
   try {
     const o = JSON.parse(localStorage.getItem(KEY_SHOP));
-    if (o && o.n) return { mode: "trial", name: o.n, code: o.c || "INV", mob: o.m || "", user: o.u, pass: o.p, exp: o.e || "", adm: o.a || "" };
+    if (o && o.n) return { mode: "trial", name: o.n, code: o.c || "INV", mob: o.m || "", user: o.u, pass: o.p, exp: o.e || "", adm: o.a || "", api: o.w || "" };
   } catch (e) {}
   // Demo account (bina trial link ke): asli account jaisa, sirf sahi username/password se login
-  return { mode: "demo", name: "KP Mobile Shop", code: "KP", mob: "9876543210", user: "kpmobile", pass: "kp@123", exp: "", adm: "" };
+  return { mode: "demo", name: "KP Mobile Shop", code: "KP", mob: "9876543210", user: "kpmobile", pass: "kp@123", exp: "", adm: "", api: "" };
 }
 const SHOP = loadShop();
+/* Google Sheet se aayi jaankari (Status / Plan till) — admin sheet mein badle to yahan bhi badle */
+const KEY_SRV = "ii_srv_" + SHOP.user;
+let SRV = {}; try { SRV = JSON.parse(localStorage.getItem(KEY_SRV)) || {}; } catch (e) {}
+if (SRV.till) SHOP.exp = SRV.till;
+const banned = () => /^band|^block|^off/i.test(SRV.status || "");
 const daysLeft = () => SHOP.exp ? Math.ceil((new Date(SHOP.exp + "T23:59:59") - Date.now()) / 864e5) : 999;
 const expired = () => SHOP.mode === "trial" && daysLeft() < 1;
 const KEY_INV = "ii_inv_" + SHOP.user, KEY_AUTH = "ii_auth_" + SHOP.user;
@@ -717,6 +723,7 @@ function doLogin(e) {
   localStorage.setItem(KEY_AUTH, "1");
   $("pw").value = ""; if ($("pw").type === "text") togglePw();
   go("home", false); toast("Swagat hai, " + SHOP.name + "! 🙏");
+  checkStatus(); flushQueue();
 }
 async function logout() {
   closeSheet("acct");
@@ -764,6 +771,7 @@ function openAcct() {
   if (SHOP.mode === "trial" && SHOP.exp) { const d = daysLeft(); $("aPlan").textContent = d < 1 ? "Trial khatam" : "Free trial • " + d + " din baaki"; $("aPlanRow").style.display = ""; }
   else $("aPlanRow").style.display = "none";
   $("aHelp").style.display = SHOP.adm ? "" : "none";
+  $("aSyncRow").style.display = SHOP.api ? "" : "none"; syncLabel();
   openSheet("acct");
 }
 function contactAdmin(extra) {
@@ -773,6 +781,7 @@ function contactAdmin(extra) {
 
 /* ---------- create ---------- */
 function newInvoice(fromView) {
+  if (banned()) { accountBand(); return; }
   if (expired()) { trialOver(); return; }
   $("cust").value = ""; $("phone").value = ""; $("items").innerHTML = ""; $("err").textContent = "";
   $("nextNo").textContent = nextNo();
@@ -814,7 +823,9 @@ function generate() {
   if (!items.length) { $("err").textContent = "⚠ Kam se kam ek item aur uska price likhiye"; return; }
   $("err").textContent = "";
   const inv = { no: nextNo(), cust, phone, items, ts: Date.now(), sent: false };
+  inv.id = SHOP.user + "-" + inv.no + "-" + inv.ts;
   invoices.unshift(inv); save();
+  queue({ action: "addInvoice", inv: { id: inv.id, no: inv.no, cust, phone, items, ts: inv.ts, sent: false } });
   history.replaceState({ s: "view" }, ""); showInv(inv, false);
 }
 
@@ -875,6 +886,7 @@ Total: *${rupee(sum(inv))}*
 ${billLink(inv)}
 
 Dhanyavaad! Phir padhariye.`;
+  if (!inv.sent && inv.id) queue({ action: "markSent", id: inv.id });
   inv.sent = true; save();
   const url = "https://wa.me/" + (inv.phone ? "91" + inv.phone : "") + "?text=" + encodeURIComponent(msg);
   if (!window.open(url, "_blank")) location.href = url;
@@ -911,6 +923,55 @@ async function sharePost() {
   else { downloadPost(); toast("Photo save ho gayi — WhatsApp Status mein gallery se lagaiye"); }
 }
 
+/* ---------- Google Sheet sync (online backup) ----------
+   Har bill pehle phone mein save hota hai, phir line (queue) mein lag kar Google Sheet mein jaata hai.
+   Net band ho to line mein ruka rehta hai — net aate hi apne aap chala jata hai. */
+const KEY_Q = "ii_q_" + SHOP.user;
+let Q = []; try { Q = JSON.parse(localStorage.getItem(KEY_Q)) || []; } catch (e) {}
+let syncing = false, lastSyncErr = "";
+const saveQ = () => localStorage.setItem(KEY_Q, JSON.stringify(Q));
+function queue(job) { if (!SHOP.api) return; Q.push(job); saveQ(); flushQueue(); }
+async function post(body) {
+  const r = await fetch(SHOP.api, { method: "POST", body: JSON.stringify(Object.assign({ u: SHOP.user, p: SHOP.pass }, body)) });
+  return r.json();
+}
+function useInfo(r) {
+  if (!r || !r.ok) return;
+  SRV = { status: r.status || "", till: r.till || "" }; localStorage.setItem(KEY_SRV, JSON.stringify(SRV));
+  if (SRV.till) SHOP.exp = SRV.till;
+  applyShop();
+}
+async function flushQueue(manual) {
+  if (!SHOP.api || syncing) return;
+  if (!navigator.onLine) { lastSyncErr = "Internet nahi hai"; syncLabel(); if (manual === true) toast("Internet aate hi apne aap backup ho jayega"); return; }
+  syncing = true; syncLabel();
+  try {
+    while (Q.length) {
+      let r;
+      try { r = await post(Q[0]); } catch (e) { lastSyncErr = "Net slow / band"; break; }   // baad mein dobara
+      if (r && r.ok) { Q.shift(); saveQ(); useInfo(r); lastSyncErr = ""; continue; }
+      if (r && (r.err === "auth" || r.err === "no_tab" || r.err === "unknown_action")) { Q.shift(); saveQ(); lastSyncErr = "Sheet mein dukaan nahi mili"; continue; }
+      lastSyncErr = "Sheet error"; break;
+    }
+  } finally { syncing = false; syncLabel(); }
+  if (manual === true) toast(Q.length ? "⏳ " + Q.length + " bill abhi baaki — thodi der mein" : "✅ Saare bill online backup ho gaye");
+}
+function syncLabel() {
+  const el = $("aSync"); if (!el) return;
+  el.textContent = syncing ? "Bhej rahe hain…" : Q.length ? "⏳ " + Q.length + " baaki" + (lastSyncErr ? " (" + lastSyncErr + ")" : "") : "✅ Sab safe";
+}
+async function checkStatus() {
+  if (!SHOP.api || !navigator.onLine || !localStorage.getItem(KEY_AUTH)) return;
+  try { useInfo(await post({ action: "status" })); } catch (e) {}
+}
+addEventListener("online", () => flushQueue());
+setInterval(() => { if (Q.length) flushQueue(); }, 60000);
+async function accountBand() {
+  const msg = "Aapka account abhi band hai.\nNaye bill banane ke liye admin se sampark karein.\nPurane bill aap dekh sakte hain.";
+  if (SHOP.adm) { if (await ask("Account band hai", msg, "WhatsApp karein", "Theek hai")) contactAdmin("Namaste, mera Instant Invoice account band dikha raha hai (Dukaan: " + SHOP.name + "). Kripya chalu karein."); }
+  else await ask("Account band hai", msg, "Theek hai", "");
+}
+
 /* ---------- install (PWA) ---------- */
 let deferred = null;
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
@@ -938,6 +999,8 @@ function applyShop() {
   $("pSub").textContent = SHOP.mob ? "📞 +91 " + fmtPhone(SHOP.mob) : "";
   $("modeTag").style.display = SHOP.mode === "trial" ? "" : "none";
   $("loginNote").textContent = SHOP.name;
+  $("trialLine").textContent = ""; $("trialLine").classList.remove("over");
+  if (banned()) { const tl = $("trialLine"); tl.textContent = "⛔ Account band hai — admin se sampark karein"; tl.classList.add("over"); return; }
   if (SHOP.mode === "trial" && SHOP.exp) {
     const d = daysLeft(), tl = $("trialLine");
     tl.textContent = d < 1 ? "⛔ Trial khatam — renew ke liye sampark karein" : "⏳ Free trial: " + d + " din baaki";
@@ -952,7 +1015,7 @@ async function trialOver() {
 applyShop();
 
 /* ---------- start ---------- */
-if (localStorage.getItem(KEY_AUTH)) go("home", false);
+if (localStorage.getItem(KEY_AUTH)) { go("home", false); checkStatus(); flushQueue(); }
 setTimeout(() => $("splash").classList.add("hide"), 1300);
 </script>
 <script src="post.js"></script>
