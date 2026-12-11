@@ -1,5 +1,5 @@
 /* Tender Match — offline cache. Koi file badlo to VERSION badhao. */
-const VERSION = "tm-v1";
+const VERSION = "tm-v2";
 const FILES = ["./", "index.html", "manifest.webmanifest", "tenders.json", "icons/icon-192.png", "icons/icon-512.png", "icons/favicon-32.png", "icons/logo-compact-dark.svg",
   "fonts/montserrat-medium.woff", "fonts/montserrat-semibold.woff", "fonts/montserrat-bold.woff", "fonts/montserrat-extrabold.woff"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
