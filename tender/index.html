@@ -86,7 +86,10 @@ button{cursor:pointer;border:0;background:none}
 .b{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:#EEF0F4;color:var(--navy)}
 .b.ok{background:var(--okbg);color:#166534}.b.warn{background:var(--warnbg);color:var(--warn)}.b.bad{background:var(--badbg);color:var(--bad)}
 .b.val{background:var(--navy);color:#FBBF24}
-.star{margin-left:auto;color:#CBD2DF;font-size:18px;line-height:1}.star.on{color:var(--gold)}
+.star{margin-left:auto;color:#CBD2DF;font-size:20px;line-height:1;padding:2px 4px}.star.on{color:var(--gold)}
+.shr{color:var(--wa);display:grid;place-items:center;padding:2px 4px}.shr svg{width:20px;height:20px}
+.go{font-size:11.5px;font-weight:800;color:#EA580C;display:flex;align-items:center;gap:4px}.go svg{width:13px;height:13px}
+.tc .id{font-size:11px;color:var(--muted);font-weight:600;grid-column:1;letter-spacing:.2px}
 .empty{text-align:center;color:var(--muted);padding:40px 24px;font-size:14px;line-height:1.6}
 /* detail */
 .dhd{padding-bottom:22px}
@@ -175,34 +178,17 @@ label.chk input:checked+span{color:var(--muted);text-decoration:line-through}
         <button class="tab on" data-t="all">Sab matching</button>
         <button class="tab" data-t="ok" id="tabOk">✅ Eligible</button>
         <button class="tab" data-t="soon">⏰ Jaldi band</button>
-        <button class="tab" data-t="big">💰 Bade tender</button>
+        <button class="tab" data-t="big" id="tabBig">💰 Bade tender</button>
         <button class="tab" data-t="saved">⭐ Saved</button>
       </div>
     </div>
     <div class="list" id="list"></div>
-    <div class="note">⚠ DEMO: ye namoone ke tender hain, asli nahi. Asli app mein yahan GeM ke chalu tender aayenge.</div>
+    <div class="note" id="note"></div>
+    <div class="note">Tender par tap karte hi wahi tender GeM par khulega. Bid GeM par aapke apne login + DSC/OTP se hi lagti hai.</div>
     <div class="foot">POWERED BY <img src="icons/logo-compact-dark.svg" alt="NARSIMHA TECH"></div>
   </div>
 </section>
 
-<!-- ============ DETAIL ============ -->
-<section class="screen" id="detail">
-  <div class="scroll">
-    <div class="hd dhd">
-      <div class="row"><button class="ib" onclick="history.back()"><svg><use href="#i-back"/></svg></button><h1 style="font-size:15px">Tender detail</h1><span class="demo">DEMO</span></div>
-      <div class="ti" id="dTitle"></div><div class="dp" id="dDept"></div><div class="id" id="dId"></div>
-    </div>
-    <div class="kv" id="dKv"></div>
-    <div class="box"><h3><span id="dEligT">Kya aap eligible hain?</span> <em id="dScore"></em></h3><div id="dElig"></div></div>
-    <div class="box"><h3>Kagaz ki checklist <em id="dDocCount"></em></h3><div id="dDocs"></div></div>
-    <div class="acts">
-      <a class="btn gem" id="dGem" target="_blank" rel="noopener"><svg><use href="#i-ext"/></svg>GeM par kholein &amp; Apply karein</a>
-      <button class="btn sv" id="dSave" onclick="toggleSave(cur.id)">☆ Save</button>
-      <button class="btn wa" onclick="shareWA()"><svg><use href="#i-wa"/></svg>Share</button>
-    </div>
-    <div class="note">Bid GeM par aapke apne login + DSC/Aadhaar OTP se hi lagti hai. Ye app sirf sahi tender dhoondhne aur taiyaari mein madad karti hai.</div>
-  </div>
-</section>
 
 <div class="toast" id="toast"></div>
 </div>
@@ -210,7 +196,7 @@ label.chk input:checked+span{color:var(--muted);text-decoration:line-through}
 <script>
 const $ = id => document.getElementById(id);
 const GEM_URL = "https://bidplus.gem.gov.in/all-bids";   // asli data aane par har tender ka apna link hoga
-const KEY_P = "tm_profile2", KEY_S = "tm_saved", KEY_D = "tm_docs";
+const KEY_P = "tm_profile2", KEY_S = "tm_saved";
 const BUD = [["Koi bhi budget", 1e12], ["₹10 lakh tak", 1e6], ["₹50 lakh tak", 5e6], ["₹1 Cr tak", 1e7], ["₹5 Cr tak", 5e7]];
 const TURN = [["Pata nahi / batana nahi", 0], ["₹10 lakh tak", 1e6], ["₹50 lakh tak", 5e6], ["₹1 Cr tak", 1e7], ["₹5 Cr tak", 5e7], ["₹5 Cr se zyada", 1e12]];
 const EXP = [["Naya (0 saal)", 0], ["1+ saal", 1], ["2+ saal", 2], ["3+ saal", 3], ["5+ saal", 5]];
@@ -233,9 +219,8 @@ const WORDS = {
 };
 const SUG = ["Laptop", "CCTV", "Furniture", "Safai", "Security", "Construction", "Medical", "Gaadi"];
 const STOP = new Set(["ka", "ki", "ke", "aur", "and", "of", "the", "se", "me", "mein", "ya", "or", "hai", "hum", "karte", "supply", "kaam"]);
-let DATA = { cats: {}, states: [], tenders: [] }, P = null, cur = null, tab = "all";
+let DATA = { cats: {}, states: [], tenders: [] }, P = null, tab = "all";
 let SAVED = new Set(JSON.parse(localStorage.getItem(KEY_S) || "[]"));
-let DOCS = JSON.parse(localStorage.getItem(KEY_D) || "{}");
 
 function rs(n) {
   if (n >= 1e7) return "₹" + +(n / 1e7).toFixed(2) + " Cr";
@@ -244,7 +229,9 @@ function rs(n) {
 }
 function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2200); }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-function endDate(t) { const d = new Date(); d.setHours(17, 0, 0, 0); d.setDate(d.getDate() + t.days); return d; }
+function endDate(t) { if (t.end) return new Date(t.end); const d = new Date(); d.setHours(17, 0, 0, 0); d.setDate(d.getDate() + t.days); return d; }
+function prep(t) { t.days = Math.max(0, Math.ceil((endDate(t) - Date.now()) / 864e5)); t.left = endDate(t) - Date.now(); return t; }
+function urlOf(t) { return t.url || GEM_URL; }
 function dmy(d) { return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }); }
 
 /* ---------- screens + back button ---------- */
@@ -313,14 +300,14 @@ function score(t) {
   const ws = terms(P.work);
   const inTitle = ws.some(w => hit(w, t.title)), inCat = ws.some(w => hit(w, (DATA.cats[t.cat] || "") + " " + (WORDS[t.cat] || "")));
   if (!inTitle && !inCat) return -1;
-  if (P.state && t.state !== P.state) return -1;
-  if (t.value > BUD[P.bud][1] * 1.2) return -1;
+  if (P.state && t.state && t.state !== P.state) return -1;
+  if (t.value && t.value > BUD[P.bud][1] * 1.2) return -1;
   let s = inTitle ? 75 : 60;
-  if (P.state) s += 5;
+  if (P.state && t.state === P.state) s += 5;
   if (P.more) { const bad = check(t).filter(r => r[0] === "bad").length; s += bad ? -bad * 15 : 20; } else s += 15;
   return Math.max(10, Math.min(100, s));
 }
-function eligible(t) { return P.more ? !check(t).some(r => r[0] === "bad") : null; }
+function eligible(t) { return P.more && ("turnover" in t || "exp" in t) ? !check(t).some(r => r[0] === "bad") : null; }
 
 /* ---------- home list ---------- */
 document.querySelectorAll("#tabs .tab").forEach(b => b.onclick = () => {
@@ -332,7 +319,7 @@ function render() {
   $("wSub").textContent = (P.state || "Poora India") + " · " + BUD[P.bud][0];
   if (!P.more && tab === "ok") { tab = "all"; document.querySelectorAll("#tabs .tab").forEach(x => x.classList.toggle("on", x.dataset.t === "all")); }
   $("tabOk").style.display = P.more ? "" : "none";
-  let all = DATA.tenders.map(t => Object.assign({}, t, { sc: score(t) })).filter(t => t.sc >= 0);
+  let all = DATA.tenders.filter(t => t.left > 0).map(t => Object.assign({}, t, { sc: score(t) })).filter(t => t.sc >= 0);
   $("sMatch").textContent = all.length;
   if (P.more) { $("sOkL").textContent = "Eligible"; $("sOk").textContent = all.filter(eligible).length; }
   else { $("sOkL").textContent = "Saved"; $("sOk").textContent = SAVED.size; }
@@ -345,66 +332,52 @@ function render() {
   if (q) rows = rows.filter(t => (t.title + " " + t.dept + " " + t.state + " " + t.id).toLowerCase().includes(q));
   rows.sort(tab === "soon" ? (a, b) => a.days - b.days : tab === "big" ? (a, b) => b.value - a.value : (a, b) => b.sc - a.sc || a.days - b.days);
   $("list").innerHTML = rows.length ? rows.map(card).join("") :
-    `<div class="empty">${tab === "saved" ? "Abhi koi tender save nahi kiya.<br>Tender kholke ⭐ Save dabaiye." : "Abhi is kaam ka koi tender nahi mila.<br>Upar <b>Badlein</b> dabake doosra shabd ya poora India chun ke dekhiye."}</div>`;
+    `<div class="empty">${tab === "saved" ? "Abhi koi tender save nahi kiya.<br>Tender ke ☆ par tap karke save kijiye." : "Abhi is kaam ka koi tender nahi mila.<br>Upar <b>Badlein</b> dabake doosra shabd ya poora India chun ke dekhiye."}</div>`;
   $("list").querySelectorAll(".tc").forEach(c => c.onclick = e => {
     if (e.target.closest(".star")) { toggleSave(c.dataset.id); return; }
-    openTender(c.dataset.id);
+    if (e.target.closest(".shr")) { shareWA(c.dataset.id); return; }
+    const t = DATA.tenders.find(x => x.id === c.dataset.id); if (t) window.open(urlOf(t), "_blank", "noopener");
   });
 }
 function card(t) {
   const ok = eligible(t), c = t.sc >= 80 ? "#16A34A" : t.sc >= 60 ? "#F59E0B" : "#EF4444";
-  const dl = t.days <= 3 ? `<span class="b bad">⏰ ${t.days} din baaki</span>` : t.days <= 7 ? `<span class="b warn">⏰ ${t.days} din baaki</span>` : `<span class="b">${t.days} din baaki</span>`;
+  const dl = t.left < 864e5 ? `<span class="b bad">⏰ Aaj band</span>` : t.days <= 3 ? `<span class="b bad">⏰ ${t.days} din baaki</span>` : t.days <= 7 ? `<span class="b warn">⏰ ${t.days} din baaki</span>` : `<span class="b">${t.days} din baaki</span>`;
   const el = ok === null ? "" : ok ? '<span class="b ok">✅ Eligible</span>' : '<span class="b warn">⚠ Shart check karein</span>';
   return `<button class="tc" data-id="${t.id}">
     <div class="ti">${esc(t.title)}</div>
     <div class="ring" style="--p:${t.sc};--c:${c}"><i>${t.sc}%</i></div>
-    <div class="dp">${esc(t.dept)}, ${esc(t.state)}</div>
-    <div class="meta"><span class="b val">${rs(t.value)}</span>${dl}${el}
-      <span class="star${SAVED.has(t.id) ? " on" : ""}">${SAVED.has(t.id) ? "★" : "☆"}</span></div>
+    <div class="dp">${esc(t.dept)}${t.state && !t.dept.includes(t.state) ? ", " + esc(t.state) : ""}</div>
+    <div class="id">${esc(t.id)}${t.qty && t.qty !== "-" ? " · Qty " + esc(t.qty) : ""}</div>
+    <div class="meta">${t.value ? `<span class="b val">${rs(t.value)}</span>` : ""}${dl}${el}
+      <span class="go">GeM par kholein <svg><use href="#i-ext"/></svg></span>
+      <span class="star${SAVED.has(t.id) ? " on" : ""}" title="Save">${SAVED.has(t.id) ? "★" : "☆"}</span><span class="shr" title="WhatsApp share"><svg><use href="#i-wa"/></svg></span></div>
   </button>`;
 }
 
-/* ---------- detail ---------- */
-function openTender(id) {
-  cur = DATA.tenders.find(t => t.id === id); if (!cur) return;
-  const t = cur, rows = check(t), sc = Math.max(0, score(t));
-  $("dTitle").textContent = t.title; $("dDept").textContent = t.dept + ", " + t.state; $("dId").textContent = "Tender no. " + t.id;
-  $("dKv").innerHTML = [["Anumaanit value", rs(t.value)], ["Last date", dmy(endDate(t)) + " · " + t.days + " din"], ["Matra (Qty)", t.qty], ["EMD", t.emd ? rs(t.emd) : "Nahi"]]
-    .map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
-  $("dEligT").textContent = P.more ? "Kya aap eligible hain?" : "Tender ki shartein";
-  $("dScore").textContent = "Match " + sc + "%";
-  $("dElig").innerHTML = rows.map(([k, v]) => `<div class="chk"><span class="ic ${k}">${k === "ok" ? "✓" : k === "bad" ? "✕" : "i"}</span><span>${esc(v)}</span></div>`).join("") +
-    (P.more ? "" : `<button class="mini" onclick="editProfile();$('more').open=true">Aap eligible ho ya nahi, ye jaanne ke liye apni firm ki jaankari bhariye →</button>`);
-  const done = DOCS[t.id] || [];
-  $("dDocs").innerHTML = t.docs.map((d, i) => `<label class="chk"><input type="checkbox" data-i="${i}"${done.includes(i) ? " checked" : ""}><span>${esc(d)}</span></label>`).join("");
-  $("dDocs").querySelectorAll("input").forEach(x => x.onchange = () => {
-    DOCS[t.id] = [...$("dDocs").querySelectorAll("input:checked")].map(y => +y.dataset.i);
-    localStorage.setItem(KEY_D, JSON.stringify(DOCS)); docCount();
-  });
-  docCount();
-  $("dGem").href = t.url || GEM_URL;
-  saveBtn(); go("detail", true); document.querySelector("#detail .scroll").scrollTop = 0;
-}
-function docCount() { const n = (DOCS[cur.id] || []).length; $("dDocCount").textContent = n + "/" + cur.docs.length + " taiyaar"; }
-function saveBtn() { const on = SAVED.has(cur.id); $("dSave").textContent = on ? "★ Saved" : "☆ Save"; }
+/* ---------- save + share ---------- */
 function toggleSave(id) {
   SAVED.has(id) ? SAVED.delete(id) : SAVED.add(id);
   localStorage.setItem(KEY_S, JSON.stringify([...SAVED]));
   toast(SAVED.has(id) ? "⭐ Save ho gaya" : "Save se hata diya");
-  if (cur && cur.id === id) saveBtn(); render();
+  render();
 }
-function shareWA() {
-  const t = cur, msg = "📢 Tender: " + t.title + "\n🏢 " + t.dept + ", " + t.state + "\n💰 Value: " + rs(t.value) + "\n⏰ Last date: " + dmy(endDate(t)) +
-    "\n🔖 No.: " + t.id + "\n\n" + (t.url || GEM_URL) + "\n\n— Tender Match (NARSIMHA TECH)";
+function shareWA(id) {
+  const t = DATA.tenders.find(x => x.id === id); if (!t) return;
+  const msg = "📢 Tender: " + t.title + "\n🏢 " + t.dept + (t.state ? ", " + t.state : "") + (t.value ? "\n💰 Value: " + rs(t.value) : "") +
+    "\n⏰ Last date: " + dmy(endDate(t)) + "\n🔖 No.: " + t.id + "\n\n" + urlOf(t) + "\n\n— Tender Match (NARSIMHA TECH)";
   window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
 }
 
 /* ---------- start ---------- */
 (async function start() {
-  try { DATA = await (await fetch("tenders.json", { cache: "no-cache" })).json(); }
+  try { DATA = await (await fetch("tenders.json", { cache: "no-cache" })).json(); DATA.tenders.forEach(prep); }
   catch (e) { $("list").innerHTML = '<div class="empty">Tender list load nahi hui. Internet check karke dobara kholiye.</div>'; }
   try { P = JSON.parse(localStorage.getItem(KEY_P)); } catch (e) { P = null; }
   if (P && !P.work) P = null;
+  document.querySelectorAll(".demo").forEach(e => e.hidden = !DATA.demo);
+  $("note").textContent = DATA.demo ? "⚠ DEMO: ye namoone ke tender hain, asli nahi." :
+    DATA.updated ? "GeM se list update hui: " + new Date(DATA.updated).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  $("tabBig").style.display = DATA.tenders.some(t => t.value) ? "" : "none";
   if (P) { history.replaceState({ s: "home" }, ""); go("home"); render(); }
   else { fillProfile(); go("profile"); }
 })();
