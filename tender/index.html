@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B1426">
+<title>Tender Match — NARSIMHA TECH</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:"Montserrat";src:url("fonts/montserrat-medium.woff") format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:"Montserrat";src:url("fonts/montserrat-semibold.woff") format("woff");font-weight:600;font-display:swap}
+@font-face{font-family:"Montserrat";src:url("fonts/montserrat-bold.woff") format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Montserrat";src:url("fonts/montserrat-extrabold.woff") format("woff");font-weight:800;font-display:swap}
+:root{--navy:#0B1426;--navy2:#15213B;--navy3:#22325A;--bg:#F5F6FA;--card:#fff;--ink:#0B1426;--muted:#5B6477;--line:#E6E9F0;
+  --gold:#F59E0B;--grad:linear-gradient(135deg,#FBBF24,#F59E0B 42%,#EA580C);--ok:#16A34A;--okbg:#DCFCE7;--warn:#B45309;--warnbg:#FEF3C7;--bad:#B91C1C;--badbg:#FEE2E2;--wa:#1FAF54}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Montserrat",system-ui,sans-serif;background:#0B1426;color:var(--ink);font-weight:500}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.app{position:relative;max-width:640px;height:100%;margin:auto;background:var(--bg);overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.active{display:flex}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:28px}
+/* header */
+.hd{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 16px;position:relative}
+.hd .row{display:flex;align-items:center;gap:10px}
+.hd h1{font-size:19px;font-weight:800;flex:1;line-height:1.2}
+.hd h1 small{display:block;font-size:11px;font-weight:600;color:#94A3B8;letter-spacing:.4px}
+.demo{background:var(--grad);color:var(--navy);font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:99px;letter-spacing:.5px}
+.ib{width:40px;height:40px;border-radius:12px;background:var(--navy2);display:grid;place-items:center;color:#FBBF24;flex:none}
+.ib svg{width:20px;height:20px}
+/* profile */
+.sec{padding:16px 18px 0}
+.sec h2{font-size:14px;font-weight:700;margin-bottom:10px;color:var(--navy)}
+.sec h2 em{font-style:normal;color:var(--muted);font-weight:500;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 13px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#FBBF24}
+.field{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lbl{font-size:12px;color:var(--muted);font-weight:600;margin:0 0 6px 2px;display:block}
+.tog{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.tog span{flex:1;font-size:14px;font-weight:600}.tog small{display:block;font-size:11.5px;color:var(--muted);font-weight:500}
+.sw{width:46px;height:26px;border-radius:99px;background:#CBD2DF;position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.tog.on .sw{background:var(--ok)}.tog.on .sw::after{left:23px}
+.cta{display:block;width:calc(100% - 36px);margin:20px 18px 0;padding:15px;border-radius:14px;background:var(--grad);color:var(--navy);font-weight:800;font-size:16px;box-shadow:0 8px 20px rgba(245,158,11,.3)}
+.err{color:var(--bad);font-size:13px;font-weight:600;margin:10px 18px 0;min-height:1px}
+/* home */
+.who{display:flex;align-items:center;gap:10px;margin-top:14px;background:var(--navy2);border-radius:14px;padding:11px 13px}
+.who .t{flex:1;min-width:0}.who b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who span{font-size:11.5px;color:#94A3B8;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who button{color:#FBBF24;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:9px;background:var(--navy3);flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stats div{background:var(--navy2);border-radius:12px;padding:10px 8px;text-align:center}
+.stats b{display:block;font-size:20px;color:#FBBF24;font-weight:800}.stats span{font-size:10.5px;color:#94A3B8;font-weight:600}
+.tools{padding:14px 18px 4px;position:sticky;top:0;background:var(--bg);z-index:2}
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
+.search svg{width:18px;height:18px;color:var(--muted);flex:none}.search input{border:0;outline:0;padding:11px 0;flex:1;background:none;font-size:14px;min-width:0}
+.tabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{padding:8px 12px;border-radius:99px;font-size:12.5px;font-weight:700;color:var(--muted);background:#fff;border:1.5px solid var(--line);white-space:nowrap}
+.tab.on{background:var(--navy);color:#FBBF24;border-color:var(--navy)}
+.list{padding:8px 18px 0;display:grid;gap:10px}
+.tc{background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 3px rgba(11,20,38,.07);display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-align:left;width:100%;border:1.5px solid transparent}
+.tc:active{border-color:var(--gold)}
+.tc .ti{font-weight:700;font-size:14.5px;line-height:1.35}
+.tc .dp{font-size:12px;color:var(--muted);grid-column:1}
+.tc .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.ring{grid-row:1/3;grid-column:2;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;color:var(--navy);
+  background:conic-gradient(var(--c) calc(var(--p)*1%),#EEF0F4 0)}
+.ring i{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal}
+.b{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:#EEF0F4;color:var(--navy)}
+.b.ok{background:var(--okbg);color:#166534}.b.warn{background:var(--warnbg);color:var(--warn)}.b.bad{background:var(--badbg);color:var(--bad)}
+.b.val{background:var(--navy);color:#FBBF24}
+.star{margin-left:auto;color:#CBD2DF;font-size:18px;line-height:1}.star.on{color:var(--gold)}
+.empty{text-align:center;color:var(--muted);padding:40px 24px;font-size:14px;line-height:1.6}
+/* detail */
+.dhd{padding-bottom:22px}
+.dhd .ti{font-size:18px;font-weight:800;margin-top:14px;line-height:1.35}
+.dhd .dp{color:#94A3B8;font-size:13px;margin-top:4px}
+.dhd .id{color:#FBBF24;font-size:12px;font-weight:700;margin-top:8px;letter-spacing:.4px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 18px 0}
+.kv div{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(11,20,38,.06)}
+.kv span{font-size:11.5px;color:var(--muted);font-weight:600;display:block}.kv b{font-size:15.5px;font-weight:800;display:block;margin-top:3px}
+.box{background:#fff;border-radius:16px;margin:12px 18px 0;padding:14px 16px;box-shadow:0 1px 3px rgba(11,20,38,.06)}
+.box h3{font-size:14px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between}
+.box h3 em{font-style:normal;font-size:12px;color:var(--muted);font-weight:600}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #F0F2F6;font-size:13.5px;line-height:1.45}
+.chk:first-of-type{border-top:0}
+.chk .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.ic.ok{background:var(--okbg);color:#166534}.ic.bad{background:var(--badbg);color:var(--bad)}.ic.inf{background:#E0E7FF;color:#3730A3}
+label.chk{cursor:pointer}label.chk input{width:20px;height:20px;accent-color:var(--ok);flex:none;margin-top:1px}
+label.chk input:checked+span{color:var(--muted);text-decoration:line-through}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 18px 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:14px;font-weight:800;font-size:14.5px;text-decoration:none}
+.btn svg{width:19px;height:19px}
+.btn.gem{grid-column:1/-1;background:var(--grad);color:var(--navy);box-shadow:0 8px 20px rgba(245,158,11,.3)}
+.btn.wa{background:var(--wa);color:#fff}.btn.sv{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.note{font-size:11.5px;color:var(--muted);text-align:center;margin:12px 24px 0;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:var(--navy);color:#FBBF24;padding:12px 18px;border-radius:12px;font-weight:700;font-size:13.5px;transition:.3s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.foot{text-align:center;margin-top:22px;font-size:10px;letter-spacing:1.5px;color:#94A3B8;font-weight:700}
+.foot img{height:16px;vertical-align:middle;margin-left:6px;filter:invert(1) brightness(.4)}
+@media (max-width:360px){.grid2{grid-template-columns:1fr}.stats b{font-size:17px}.hd h1{font-size:17px}.kv b{font-size:14px}}
+@media (min-width:900px) and (hover:hover){body{padding:24px 0;background:radial-gradient(circle at 50% 0,#22325A,#0B1426 60%)}
+  .app{max-width:440px;height:min(920px,calc(100vh - 48px));border-radius:32px;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 10px #15213B}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></symbol>
+</svg>
+
+<div class="app">
+
+<!-- ============ PROFILE ============ -->
+<section class="screen" id="profile">
+  <div class="hd"><div class="row">
+    <button class="ib" id="pBack" onclick="go('home')" style="display:none"><svg><use href="#i-back"/></svg></button>
+    <h1>Aapki Profile<small>Ek baar bhariye — matching tender apne aap</small></h1><span class="demo">DEMO</span></div></div>
+  <div class="scroll">
+    <div class="sec"><span class="lbl">Firm / Aapka naam</span><input class="field" id="fName" placeholder="Jaise: Shree Enterprises" maxlength="60"></div>
+    <div class="sec"><h2>Aap kya supply / kaam karte hain? <em>(ek se zyada chun sakte hain)</em></h2><div class="chips" id="cCats"></div></div>
+    <div class="sec"><h2>Kis rajya mein kaam karenge? <em>(khaali = poora India)</em></h2><div class="chips" id="cStates"></div></div>
+    <div class="sec"><h2>Tender ka budget</h2>
+      <div class="grid2"><div><span class="lbl">Kam se kam</span><select class="field" id="bMin"></select></div>
+      <div><span class="lbl">Zyada se zyada</span><select class="field" id="bMax"></select></div></div></div>
+    <div class="sec"><h2>Aapki firm</h2>
+      <div class="grid2"><div><span class="lbl">Saal ka turnover</span><select class="field" id="fTurn"></select></div>
+      <div><span class="lbl">Experience</span><select class="field" id="fExp"></select></div></div>
+      <button class="tog" id="tMse" onclick="this.classList.toggle('on')"><span>MSE / Udyam registered<small>Turnover/EMD mein chhoot mil sakti hai</small></span><i class="sw"></i></button>
+      <button class="tog" id="tStart" onclick="this.classList.toggle('on')"><span>Startup (DPIIT)<small>Experience/turnover mein chhoot mil sakti hai</small></span><i class="sw"></i></button>
+    </div>
+    <div class="err" id="pErr"></div>
+    <button class="cta" onclick="saveProfile()">Matching Tender Dikhao →</button>
+    <div class="foot">POWERED BY <img src="icons/logo-compact-dark.svg" alt="NARSIMHA TECH"></div>
+  </div>
+</section>
+
+<!-- ============ HOME ============ -->
+<section class="screen" id="home">
+  <div class="scroll" id="homeScroll">
+    <div class="hd">
+      <div class="row"><h1>Tender Match<small>GeM · Sarkari tender aapke liye</small></h1><span class="demo">DEMO</span></div>
+      <div class="who"><div class="t"><b id="wName"></b><span id="wSub"></span></div><button onclick="editProfile()">Badlein</button></div>
+      <div class="stats"><div><b id="sMatch">0</b><span>Matching</span></div><div><b id="sOk">0</b><span>Eligible</span></div><div><b id="sSoon">0</b><span>7 din mein band</span></div></div>
+    </div>
+    <div class="tools">
+      <div class="search"><svg><use href="#i-search"/></svg><input id="q" placeholder="Tender, vibhag ya shehar khojein" oninput="render()"></div>
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-t="all">Sab matching</button>
+        <button class="tab" data-t="ok">✅ Eligible</button>
+        <button class="tab" data-t="soon">⏰ Jaldi band</button>
+        <button class="tab" data-t="big">💰 Bade tender</button>
+        <button class="tab" data-t="saved">⭐ Saved</button>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="note">⚠ DEMO: ye namoone ke tender hain, asli nahi. Asli app mein yahan GeM ke chalu tender aayenge.</div>
+    <div class="foot">POWERED BY <img src="icons/logo-compact-dark.svg" alt="NARSIMHA TECH"></div>
+  </div>
+</section>
+
+<!-- ============ DETAIL ============ -->
+<section class="screen" id="detail">
+  <div class="scroll">
+    <div class="hd dhd">
+      <div class="row"><button class="ib" onclick="history.back()"><svg><use href="#i-back"/></svg></button><h1 style="font-size:15px">Tender detail</h1><span class="demo">DEMO</span></div>
+      <div class="ti" id="dTitle"></div><div class="dp" id="dDept"></div><div class="id" id="dId"></div>
+    </div>
+    <div class="kv" id="dKv"></div>
+    <div class="box"><h3>Kya aap eligible hain? <em id="dScore"></em></h3><div id="dElig"></div></div>
+    <div class="box"><h3>Kagaz ki checklist <em id="dDocCount"></em></h3><div id="dDocs"></div></div>
+    <div class="acts">
+      <a class="btn gem" id="dGem" target="_blank" rel="noopener"><svg><use href="#i-ext"/></svg>GeM par kholein &amp; Apply karein</a>
+      <button class="btn sv" id="dSave" onclick="toggleSave(cur.id)">☆ Save</button>
+      <button class="btn wa" onclick="shareWA()"><svg><use href="#i-wa"/></svg>Share</button>
+    </div>
+    <div class="note">Bid GeM par aapke apne login + DSC/Aadhaar OTP se hi lagti hai. Ye app sirf sahi tender dhoondhne aur taiyaari mein madad karti hai.</div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const GEM_URL = "https://bidplus.gem.gov.in/all-bids";   // asli data aane par har tender ka apna link hoga
+const KEY_P = "tm_profile", KEY_S = "tm_saved", KEY_D = "tm_docs";
+const BUDGET = [0, 100000, 500000, 1000000, 2500000, 5000000, 10000000, 50000000, 1e12];
+const TURN = [0, 1000000, 2500000, 5000000, 10000000, 50000000, 100000000];
+let DATA = { cats: {}, states: [], tenders: [] }, P = null, cur = null, tab = "all";
+let SAVED = new Set(JSON.parse(localStorage.getItem(KEY_S) || "[]"));
+let DOCS = JSON.parse(localStorage.getItem(KEY_D) || "{}");
+
+function rs(n) {                                       // ₹ ko lakh/crore mein
+  if (n >= 1e12) return "Koi seema nahi";
+  if (n >= 1e7) return "₹" + +(n / 1e7).toFixed(2) + " Cr";
+  if (n >= 1e5) return "₹" + +(n / 1e5).toFixed(1) + " L";
+  return "₹" + n.toLocaleString("en-IN");
+}
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2200); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function endDate(t) { const d = new Date(); d.setHours(17, 0, 0, 0); d.setDate(d.getDate() + t.days); return d; }
+function dmy(d) { return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }); }
+
+/* ---------- screens + back button ---------- */
+function go(id, push) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+  if (push) history.pushState({ s: id }, "");
+}
+addEventListener("popstate", () => go(P ? "home" : "profile"));
+
+/* ---------- profile ---------- */
+function opts(el, arr, fmt, val) { el.innerHTML = arr.map((v, i) => `<option value="${i}">${fmt(v, i)}</option>`).join(""); el.value = val; }
+function fillProfile() {
+  const p = P || { name: "", cats: [], states: [], bMin: 0, bMax: 8, turn: 2, exp: 1, mse: true, startup: false };
+  $("fName").value = p.name;
+  $("cCats").innerHTML = Object.entries(DATA.cats).map(([k, v]) => `<button class="chip${p.cats.includes(k) ? " on" : ""}" data-k="${k}">${esc(v)}</button>`).join("");
+  $("cStates").innerHTML = DATA.states.map(s => `<button class="chip${p.states.includes(s) ? " on" : ""}" data-k="${esc(s)}">${esc(s)}</button>`).join("");
+  document.querySelectorAll("#cCats .chip,#cStates .chip").forEach(c => c.onclick = () => c.classList.toggle("on"));
+  opts($("bMin"), BUDGET.slice(0, -1), v => v ? rs(v) : "₹0", p.bMin);
+  opts($("bMax"), BUDGET, (v, i) => i ? rs(v) : "—", p.bMax);
+  opts($("fTurn"), TURN, (v, i) => i === 0 ? "₹10 lakh se kam" : i === TURN.length - 1 ? "₹10 Cr se zyada" : rs(v) + " tak", p.turn);
+  opts($("fExp"), [0, 1, 2, 3, 5], v => v ? v + "+ saal" : "Naya (0 saal)", p.exp);
+  $("tMse").classList.toggle("on", !!p.mse); $("tStart").classList.toggle("on", !!p.startup);
+  $("pBack").style.display = P ? "" : "none"; $("pErr").textContent = "";
+}
+function saveProfile() {
+  const cats = [...document.querySelectorAll("#cCats .chip.on")].map(c => c.dataset.k);
+  if (!cats.length) { $("pErr").textContent = "Kam se kam ek kaam / category chuniye"; return; }
+  const bMin = +$("bMin").value, bMax = +$("bMax").value;
+  if (bMax && bMax <= bMin) { $("pErr").textContent = "Zyada wala budget, kam wale se bada hona chahiye"; return; }
+  P = { name: $("fName").value.trim() || "Meri Firm", cats, states: [...document.querySelectorAll("#cStates .chip.on")].map(c => c.dataset.k),
+        bMin, bMax: bMax || 8, turn: +$("fTurn").value, exp: +$("fExp").value, mse: $("tMse").classList.contains("on"), startup: $("tStart").classList.contains("on") };
+  localStorage.setItem(KEY_P, JSON.stringify(P));
+  history.replaceState({ s: "home" }, ""); go("home"); render(); $("homeScroll").scrollTop = 0;
+}
+function editProfile() { fillProfile(); go("profile", true); }
+
+/* ---------- matching ---------- */
+const turnValue = () => [500000, 1000000, 2500000, 5000000, 10000000, 50000000, 1e12][P.turn];   // firm ka anumaanit turnover (range ka upar wala hissa)
+const expValue = () => [0, 1, 2, 3, 5][P.exp];
+function check(t) {
+  const rows = [], tv = turnValue(), ex = expValue();
+  if (t.turnover) {
+    if (tv >= t.turnover) rows.push(["ok", "Turnover: chahiye " + rs(t.turnover) + " — aapka theek hai"]);
+    else if (P.mse && t.mseExempt) rows.push(["ok", "Turnover " + rs(t.turnover) + " chahiye, par MSE ko chhoot hai"]);
+    else if (P.startup && t.startupExempt) rows.push(["ok", "Turnover " + rs(t.turnover) + " chahiye, par Startup ko chhoot hai"]);
+    else rows.push(["bad", "Turnover kam: " + rs(t.turnover) + " chahiye"]);
+  } else rows.push(["ok", "Turnover ki koi shart nahi"]);
+  if (t.exp) {
+    if (ex >= t.exp) rows.push(["ok", "Experience: " + t.exp + " saal chahiye — aapka theek hai"]);
+    else if (P.startup && t.startupExempt) rows.push(["ok", t.exp + " saal experience chahiye, par Startup ko chhoot hai"]);
+    else rows.push(["bad", "Experience kam: " + t.exp + " saal chahiye"]);
+  } else rows.push(["ok", "Experience ki koi shart nahi"]);
+  if (t.emd) rows.push(P.mse && t.mseExempt ? ["ok", "EMD " + rs(t.emd) + " — MSE ko chhoot (bharna nahi padega)"] : ["inf", "EMD (zamaanat) bharni hogi: " + rs(t.emd)]);
+  else rows.push(["ok", "EMD nahi hai"]);
+  return rows;
+}
+function score(t) {
+  if (!P.cats.includes(t.cat)) return -1;
+  if (P.states.length && !P.states.includes(t.state)) return -1;
+  const lo = BUDGET[P.bMin], hi = BUDGET[P.bMax];
+  if (t.value < lo * 0.8 || t.value > hi * 1.2) return -1;            // budget se bahut bahar
+  let s = 55;
+  if (t.value >= lo && t.value <= hi) s += 15;
+  if (P.states.length) s += 10; else s += 5;
+  const bad = check(t).filter(r => r[0] === "bad").length;
+  s += bad ? -bad * 12 : 20;
+  return Math.max(10, Math.min(100, s));
+}
+function eligible(t) { return !check(t).some(r => r[0] === "bad"); }
+
+/* ---------- home list ---------- */
+document.querySelectorAll("#tabs .tab").forEach(b => b.onclick = () => {
+  tab = b.dataset.t; document.querySelectorAll("#tabs .tab").forEach(x => x.classList.toggle("on", x === b)); render();
+});
+function render() {
+  if (!P) return;
+  $("wName").textContent = P.name;
+  $("wSub").textContent = P.cats.map(k => DATA.cats[k]).join(", ") + " · " + (P.states.length ? P.states.join(", ") : "Poora India") + " · " + rs(BUDGET[P.bMin]) + "–" + rs(BUDGET[P.bMax]);
+  let all = DATA.tenders.map(t => Object.assign({}, t, { sc: score(t) })).filter(t => t.sc >= 0);
+  $("sMatch").textContent = all.length;
+  $("sOk").textContent = all.filter(eligible).length;
+  $("sSoon").textContent = all.filter(t => t.days <= 7).length;
+  const q = $("q").value.trim().toLowerCase();
+  let rows = tab === "saved" ? DATA.tenders.filter(t => SAVED.has(t.id)).map(t => Object.assign({}, t, { sc: Math.max(0, score(t)) })) : all;
+  if (tab === "ok") rows = rows.filter(eligible);
+  if (tab === "soon") rows = rows.filter(t => t.days <= 7);
+  if (tab === "big") rows = rows.filter(t => t.value >= 2500000);
+  if (q) rows = rows.filter(t => (t.title + " " + t.dept + " " + t.state + " " + t.id).toLowerCase().includes(q));
+  rows.sort(tab === "soon" ? (a, b) => a.days - b.days : tab === "big" ? (a, b) => b.value - a.value : (a, b) => b.sc - a.sc || a.days - b.days);
+  $("list").innerHTML = rows.length ? rows.map(card).join("") :
+    `<div class="empty">${tab === "saved" ? "Abhi koi tender save nahi kiya.<br>Tender kholke ⭐ Save dabaiye." : "Is filter mein koi tender nahi mila.<br>Profile mein category, rajya ya budget badal ke dekhiye."}</div>`;
+  $("list").querySelectorAll(".tc").forEach(c => c.onclick = e => {
+    if (e.target.closest(".star")) { toggleSave(c.dataset.id); return; }
+    openTender(c.dataset.id);
+  });
+}
+function card(t) {
+  const ok = eligible(t), c = t.sc >= 80 ? "#16A34A" : t.sc >= 60 ? "#F59E0B" : "#EF4444";
+  const dl = t.days <= 3 ? `<span class="b bad">⏰ ${t.days} din baaki</span>` : t.days <= 7 ? `<span class="b warn">⏰ ${t.days} din baaki</span>` : `<span class="b">${t.days} din baaki</span>`;
+  return `<button class="tc" data-id="${t.id}">
+    <div class="ti">${esc(t.title)}</div>
+    <div class="ring" style="--p:${t.sc};--c:${c}"><i>${t.sc}%</i></div>
+    <div class="dp">${esc(t.dept)}, ${esc(t.state)}</div>
+    <div class="meta"><span class="b val">${rs(t.value)}</span>${dl}${ok ? '<span class="b ok">✅ Eligible</span>' : '<span class="b warn">⚠ Shart check karein</span>'}
+      <span class="star${SAVED.has(t.id) ? " on" : ""}">${SAVED.has(t.id) ? "★" : "☆"}</span></div>
+  </button>`;
+}
+
+/* ---------- detail ---------- */
+function openTender(id) {
+  cur = DATA.tenders.find(t => t.id === id); if (!cur) return;
+  const t = cur, rows = check(t), sc = Math.max(0, score(t));
+  $("dTitle").textContent = t.title; $("dDept").textContent = t.dept + ", " + t.state; $("dId").textContent = "Tender no. " + t.id;
+  $("dKv").innerHTML = [["Anumaanit value", rs(t.value)], ["Last date", dmy(endDate(t)) + " · " + t.days + " din"], ["Matra (Qty)", t.qty], ["EMD", t.emd ? rs(t.emd) : "Nahi"]]
+    .map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join("");
+  $("dScore").textContent = "Match " + sc + "%";
+  $("dElig").innerHTML = rows.map(([k, v]) => `<div class="chk"><span class="ic ${k}">${k === "ok" ? "✓" : k === "bad" ? "✕" : "i"}</span><span>${esc(v)}</span></div>`).join("");
+  const done = DOCS[t.id] || [];
+  $("dDocs").innerHTML = t.docs.map((d, i) => `<label class="chk"><input type="checkbox" data-i="${i}"${done.includes(i) ? " checked" : ""}><span>${esc(d)}</span></label>`).join("");
+  $("dDocs").querySelectorAll("input").forEach(x => x.onchange = () => {
+    DOCS[t.id] = [...$("dDocs").querySelectorAll("input:checked")].map(y => +y.dataset.i);
+    localStorage.setItem(KEY_D, JSON.stringify(DOCS)); docCount();
+  });
+  docCount();
+  $("dGem").href = t.url || GEM_URL;
+  saveBtn(); go("detail", true); document.querySelector("#detail .scroll").scrollTop = 0;
+}
+function docCount() { const n = (DOCS[cur.id] || []).length; $("dDocCount").textContent = n + "/" + cur.docs.length + " taiyaar"; }
+function saveBtn() { const on = SAVED.has(cur.id); $("dSave").textContent = on ? "★ Saved" : "☆ Save"; }
+function toggleSave(id) {
+  SAVED.has(id) ? SAVED.delete(id) : SAVED.add(id);
+  localStorage.setItem(KEY_S, JSON.stringify([...SAVED]));
+  toast(SAVED.has(id) ? "⭐ Save ho gaya" : "Save se hata diya");
+  if (cur && cur.id === id) saveBtn(); render();
+}
+function shareWA() {
+  const t = cur, msg = "📢 Tender: " + t.title + "\n🏢 " + t.dept + ", " + t.state + "\n💰 Value: " + rs(t.value) + "\n⏰ Last date: " + dmy(endDate(t)) +
+    "\n🔖 No.: " + t.id + "\n\n" + (t.url || GEM_URL) + "\n\n— Tender Match (NARSIMHA TECH)";
+  window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+}
+
+/* ---------- start ---------- */
+(async function start() {
+  try { DATA = await (await fetch("tenders.json", { cache: "no-cache" })).json(); }
+  catch (e) { $("list").innerHTML = '<div class="empty">Tender list load nahi hui. Internet check karke dobara kholiye.</div>'; }
+  try { P = JSON.parse(localStorage.getItem(KEY_P)); } catch (e) { P = null; }
+  if (P) { history.replaceState({ s: "home" }, ""); go("home"); render(); }
+  else { fillProfile(); go("profile"); }
+})();
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>
