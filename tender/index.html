@@ -29,7 +29,6 @@ button{cursor:pointer;border:0;background:none}
 .hd .row{display:flex;align-items:center;gap:10px}
 .hd h1{font-size:19px;font-weight:800;flex:1;line-height:1.2}
 .hd h1 small{display:block;font-size:11px;font-weight:600;color:#94A3B8;letter-spacing:.4px}
-.demo{background:var(--grad);color:var(--navy);font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:99px;letter-spacing:.5px}
 .ib{width:40px;height:40px;border-radius:12px;background:var(--navy2);display:grid;place-items:center;color:#FBBF24;flex:none}
 .ib svg{width:20px;height:20px}
 /* profile */
@@ -60,6 +59,13 @@ button{cursor:pointer;border:0;background:none}
 .more summary{font-weight:700;font-size:14px;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
 .more summary::-webkit-details-marker{display:none}.more summary::after{content:"+";color:var(--gold);font-size:18px;line-height:1}
 .more[open] summary::after{content:"−"}.more summary em{font-style:normal;color:var(--muted);font-weight:500;font-size:12px;margin-left:6px;flex:1}
+/* link mode: jab tak apni asli list nahi, GeM ki search par bhejo */
+.link .full{display:none!important}body:not(.link) .lk{display:none}
+.lc{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(11,20,38,.07);display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid transparent}
+.lc:active{border-color:var(--gold)}.lc div{flex:1;min-width:0}.lc b{display:block;font-size:16px;font-weight:800;text-transform:capitalize;overflow-wrap:anywhere}
+.lc small{font-size:12px;color:var(--muted);display:block;margin-top:3px}
+.lc .op{flex:none;background:var(--grad);color:var(--navy);font-weight:800;font-size:13px;padding:10px 13px;border-radius:11px;display:flex;gap:6px;align-items:center}.lc .op svg{width:15px;height:15px}
+.steps{margin:14px 18px 0;background:#FFF7E6;border-radius:14px;padding:13px 15px;font-size:13px;line-height:1.75;color:var(--navy)}
 /* home */
 .who{display:flex;align-items:center;gap:10px;margin-top:14px;background:var(--navy2);border-radius:14px;padding:11px 13px}
 .who .t{flex:1;min-width:0}.who b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -139,13 +145,14 @@ label.chk input:checked+span{color:var(--muted);text-decoration:line-through}
 <section class="screen" id="profile">
   <div class="hd"><div class="row">
     <button class="ib" id="pBack" onclick="history.back()" style="display:none"><svg><use href="#i-back"/></svg></button>
-    <h1>Tender Match<small>Sarkari tender, aapke kaam ke hisaab se</small></h1><span class="demo">DEMO</span></div></div>
+    <h1>Tender Match<small>Sarkari tender, aapke kaam ke hisaab se</small></h1></div></div>
   <div class="scroll">
     <div class="ask">
       <label class="q" for="fWork">Aap kya kaam ya supply karte hain?</label>
       <input class="field big" id="fWork" placeholder="Jaise: laptop, CCTV, furniture" maxlength="120" autocomplete="off">
       <div class="hintx">Apne shabdon mein likhiye. Hindi bhi chalega: kursi, safai, gaadi…</div>
       <div class="sug" id="sug"></div>
+      <div class="full">
       <label class="q" for="fState">Kahan kaam karenge?</label>
       <select class="field" id="fState"></select>
       <label class="q" for="fBud">Tender kitne tak ka chahiye?</label>
@@ -157,6 +164,7 @@ label.chk input:checked+span{color:var(--muted);text-decoration:line-through}
         <button type="button" class="tog" id="tMse" onclick="this.classList.toggle('on')"><span>MSE / Udyam registered</span><i class="sw"></i></button>
         <button type="button" class="tog" id="tStart" onclick="this.classList.toggle('on')"><span>Startup (DPIIT)</span><i class="sw"></i></button>
       </details>
+      </div>
     </div>
     <div class="err" id="pErr"></div>
     <button class="cta" onclick="saveProfile()">Tender Dikhao →</button>
@@ -168,11 +176,12 @@ label.chk input:checked+span{color:var(--muted);text-decoration:line-through}
 <section class="screen" id="home">
   <div class="scroll" id="homeScroll">
     <div class="hd">
-      <div class="row"><h1>Tender Match<small>GeM · Sarkari tender aapke liye</small></h1><span class="demo">DEMO</span></div>
-      <div class="who"><div class="t"><b id="wName"></b><span id="wSub"></span></div><button onclick="editProfile()">Badlein</button></div>
-      <div class="stats"><div><b id="sMatch">0</b><span>Matching</span></div><div><b id="sOk">0</b><span id="sOkL">Eligible</span></div><div><b id="sSoon">0</b><span>7 din mein band</span></div></div>
+      <div class="row"><h1>Tender Match<small>GeM · Sarkari tender aapke liye</small></h1></div>
+      <div class="who"><div class="t"><b id="wName"></b><span id="wSub" class="full"></span></div><button onclick="editProfile()">Badlein</button></div>
+      <div class="stats full"><div><b id="sMatch">0</b><span>Matching</span></div><div><b id="sOk">0</b><span id="sOkL">Eligible</span></div><div><b id="sSoon">0</b><span>7 din mein band</span></div></div>
     </div>
-    <div class="tools">
+    <div class="steps lk"><b>Aise dekhiye:</b><br>1. Neeche apne kaam par tap karein, shabd copy ho jaayega<br>2. GeM khulega, uske search box mein paste karke search karein</div>
+    <div class="tools full">
       <div class="search"><svg><use href="#i-search"/></svg><input id="q" placeholder="Tender, vibhag ya shehar khojein" oninput="render()"></div>
       <div class="tabs" id="tabs">
         <button class="tab on" data-t="all">Sab matching</button>
@@ -184,7 +193,7 @@ label.chk input:checked+span{color:var(--muted);text-decoration:line-through}
     </div>
     <div class="list" id="list"></div>
     <div class="note" id="note"></div>
-    <div class="note">Tender par tap karte hi wahi tender GeM par khulega. Bid GeM par aapke apne login + DSC/OTP se hi lagti hai.</div>
+    <div class="note"><span class="full">Tender par tap karte hi wahi tender GeM par khulega. </span>Bid GeM par aapke apne login + DSC/OTP se hi lagti hai.</div>
     <div class="foot">POWERED BY <img src="icons/logo-compact-dark.svg" alt="NARSIMHA TECH"></div>
   </div>
 </section>
@@ -219,7 +228,7 @@ const WORDS = {
 };
 const SUG = ["Laptop", "CCTV", "Furniture", "Safai", "Security", "Construction", "Medical", "Gaadi"];
 const STOP = new Set(["ka", "ki", "ke", "aur", "and", "of", "the", "se", "me", "mein", "ya", "or", "hai", "hum", "karte", "supply", "kaam"]);
-let DATA = { cats: {}, states: [], tenders: [] }, P = null, tab = "all";
+let DATA = { demo: true, cats: {}, states: [], tenders: [] }, P = null, tab = "all";
 let SAVED = new Set(JSON.parse(localStorage.getItem(KEY_S) || "[]"));
 
 function rs(n) {
@@ -313,9 +322,35 @@ function eligible(t) { return P.more && ("turnover" in t || "exp" in t) ? !check
 document.querySelectorAll("#tabs .tab").forEach(b => b.onclick = () => {
   tab = b.dataset.t; document.querySelectorAll("#tabs .tab").forEach(x => x.classList.toggle("on", x === b)); render();
 });
+// Hindi shabd -> GeM par chalne wala English shabd
+const EN = { kursi: "chair", mez: "table", almari: "almirah", kagaz: "paper", chhapai: "printing", suraksha: "security", chowkidar: "security guard",
+  safai: "cleaning", nirmaan: "construction", dawai: "medicine", gaadi: "vehicle", gadi: "vehicle", bijli: "electrical", kapda: "cloth", khana: "catering", naukri: "manpower" };
+function searches() {
+  const out = [];
+  P.work.split(/[,\/]+/).forEach(part => {
+    const w = terms(part); if (!w.length) return;
+    const k = w.map(x => EN[x] || x).join(" ");
+    if (!out.some(o => o[1] === k)) out.push([w.join(" "), k]);
+  });
+  return out;
+}
+function copyText(t) {   // purane phone ke liye bhi
+  const a = document.createElement("textarea"); a.value = t; a.readOnly = true; a.style.cssText = "position:fixed;top:0;opacity:0";
+  document.body.appendChild(a); a.select(); a.setSelectionRange(0, 999);
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); return ok;
+}
+function renderLinks() {
+  $("list").innerHTML = searches().map(([w, k]) => `<button class="lc" data-k="${esc(k)}"><div><b>${esc(w)}</b><small>${w === k ? "GeM ke chalu tender" : "GeM par search: " + esc(k)}</small></div><span class="op">GeM par dekhein <svg><use href="#i-ext"/></svg></span></button>`).join("");
+  $("list").querySelectorAll(".lc").forEach(b => b.onclick = () => {
+    const ok = copyText(b.dataset.k);
+    toast(ok ? `"${b.dataset.k}" copy ho gaya, GeM par paste karein` : `GeM par "${b.dataset.k}" likhkar search karein`);
+    window.open(GEM_URL, "_blank", "noopener");
+  });
+}
 function render() {
   if (!P) return;
   $("wName").textContent = "Aapka kaam: " + P.work;
+  if (DATA.demo) return renderLinks();
   $("wSub").textContent = (P.state || "Poora India") + " · " + BUD[P.bud][0];
   if (!P.more && tab === "ok") { tab = "all"; document.querySelectorAll("#tabs .tab").forEach(x => x.classList.toggle("on", x.dataset.t === "all")); }
   $("tabOk").style.display = P.more ? "" : "none";
@@ -374,8 +409,8 @@ function shareWA(id) {
   catch (e) { $("list").innerHTML = '<div class="empty">Tender list load nahi hui. Internet check karke dobara kholiye.</div>'; }
   try { P = JSON.parse(localStorage.getItem(KEY_P)); } catch (e) { P = null; }
   if (P && !P.work) P = null;
-  document.querySelectorAll(".demo").forEach(e => e.hidden = !DATA.demo);
-  $("note").textContent = DATA.demo ? "⚠ DEMO: ye namoone ke tender hain, asli nahi." :
+  document.body.classList.toggle("link", !!DATA.demo);
+  $("note").textContent = DATA.demo ? "" :
     DATA.updated ? "GeM se list update hui: " + new Date(DATA.updated).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
   $("tabBig").style.display = DATA.tenders.some(t => t.value) ? "" : "none";
   if (P) { history.replaceState({ s: "home" }, ""); go("home"); render(); }
