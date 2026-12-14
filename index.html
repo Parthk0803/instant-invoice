@@ -659,7 +659,7 @@ function loadShop() {
   return { mode: "demo", name: "KP Mobile Shop", code: "KP", mob: "9876543210", user: "kpmobile", pass: "kp@123", exp: "", adm: "", api: "" };
 }
 const SHOP = loadShop();
-/* Google Sheet se aayi jaankari (Status / Plan till) — admin sheet mein badle to yahan bhi badle */
+/* Apne server se aayi jaankari (Status / Plan till) — admin server par badle to yahan bhi badle */
 const KEY_SRV = "ii_srv_" + SHOP.user;
 let SRV = {}; try { SRV = JSON.parse(localStorage.getItem(KEY_SRV)) || {}; } catch (e) {}
 if (SRV.till) SHOP.exp = SRV.till;
@@ -923,8 +923,8 @@ async function sharePost() {
   else { downloadPost(); toast("Photo save ho gayi — WhatsApp Status mein gallery se lagaiye"); }
 }
 
-/* ---------- Google Sheet sync (online backup) ----------
-   Har bill pehle phone mein save hota hai, phir line (queue) mein lag kar Google Sheet mein jaata hai.
+/* ---------- Apne server par sync (online backup) ----------
+   Har bill pehle phone mein save hota hai, phir line (queue) mein lag kar admin ke apne server (SHOP.api) par jaata hai.
    Net band ho to line mein ruka rehta hai — net aate hi apne aap chala jata hai. */
 const KEY_Q = "ii_q_" + SHOP.user;
 let Q = []; try { Q = JSON.parse(localStorage.getItem(KEY_Q)) || []; } catch (e) {}
@@ -933,7 +933,8 @@ const saveQ = () => localStorage.setItem(KEY_Q, JSON.stringify(Q));
 function queue(job) { if (!SHOP.api) return; Q.push(job); saveQ(); flushQueue(); }
 async function post(body) {
   const r = await fetch(SHOP.api, { method: "POST", body: JSON.stringify(Object.assign({ u: SHOP.user, p: SHOP.pass }, body)) });
-  return r.json();
+  const t = await r.text();
+  try { return JSON.parse(t); } catch (e) { throw new Error("access"); }   // JSON nahi = server ka jawab galat
 }
 function useInfo(r) {
   if (!r || !r.ok) return;
@@ -948,17 +949,18 @@ async function flushQueue(manual) {
   try {
     while (Q.length) {
       let r;
-      try { r = await post(Q[0]); } catch (e) { lastSyncErr = "Net slow / band"; break; }   // baad mein dobara
+      try { r = await post(Q[0]); } catch (e) { lastSyncErr = e.message === "access" ? "Server ka jawab galat" : "Net slow / band"; break; }   // baad mein dobara
       if (r && r.ok) { Q.shift(); saveQ(); useInfo(r); lastSyncErr = ""; continue; }
-      if (r && (r.err === "auth" || r.err === "no_tab" || r.err === "unknown_action")) { Q.shift(); saveQ(); lastSyncErr = "Sheet mein dukaan nahi mili"; continue; }
-      lastSyncErr = "Sheet error"; break;
+      if (r && r.err === "unknown_action") { Q.shift(); saveQ(); continue; }
+      // dukaan server par nahi / password alag: bill rakhe rakho, admin theek kare to baad mein chala jayega
+      lastSyncErr = (r && (r.err === "auth" || r.err === "no_tab")) ? "Server par ye dukaan nahi mili" : "Server error: " + ((r && r.err) || "?"); break;
     }
   } finally { syncing = false; syncLabel(); }
   if (manual === true) toast(Q.length ? "⏳ " + Q.length + " bill abhi baaki — thodi der mein" : "✅ Saare bill online backup ho gaye");
 }
 function syncLabel() {
   const el = $("aSync"); if (!el) return;
-  el.textContent = syncing ? "Bhej rahe hain…" : Q.length ? "⏳ " + Q.length + " baaki" + (lastSyncErr ? " (" + lastSyncErr + ")" : "") : "✅ Sab safe";
+  el.textContent = syncing ? "Bhej rahe hain…" : Q.length ? "⏳ " + Q.length + " baaki" + (lastSyncErr ? " (" + lastSyncErr + ")" : "") : lastSyncErr ? "⚠ " + lastSyncErr : "✅ Sab safe";
 }
 async function checkStatus() {
   if (!SHOP.api || !navigator.onLine || !localStorage.getItem(KEY_AUTH)) return;
