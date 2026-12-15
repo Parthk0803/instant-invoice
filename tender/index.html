@@ -125,6 +125,34 @@ label.chk input:checked+span{color:var(--muted);text-decoration:line-through}
 .toast.show{transform:translate(-50%,0)}
 .foot{text-align:center;margin-top:22px;font-size:10px;letter-spacing:1.5px;color:#94A3B8;font-weight:700}
 .foot img{height:16px;vertical-align:middle;margin-left:6px;filter:invert(1) brightness(.4)}
+/* extension mode (computer): app bolta hai, extension GeM par kaam karta hai */
+body:not(.ext) .ex{display:none!important}.ext .lk,.ext .full{display:none!important}
+.ex .tog{width:100%;text-align:left}
+.fh{font-size:15.5px;font-weight:700;margin:26px 0 4px;color:var(--navy)}
+.dk{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:8px;font-size:13.5px;line-height:1.4;cursor:pointer;font-weight:600}
+.dk input{width:19px;height:19px;accent-color:var(--ok);flex:none;margin-top:1px}
+.firmline{font-size:11.5px;color:#94A3B8;display:block;margin-top:2px;white-space:normal}
+.ws{display:flex;flex-wrap:wrap;gap:8px;padding:16px 18px 0}
+.ws button{background:var(--grad);color:var(--navy);font-weight:800;font-size:14px;padding:11px 14px;border-radius:12px;display:flex;gap:6px;align-items:center;text-transform:capitalize;box-shadow:0 6px 16px rgba(245,158,11,.25)}
+.ws button svg{width:16px;height:16px}.ws button:disabled{opacity:.5}
+.ws .wl{width:100%;font-size:13px;font-weight:700;color:var(--navy)}
+.st{margin:12px 18px 0;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px rgba(11,20,38,.07);font-size:13.5px;font-weight:600;line-height:1.5}
+.st.bad{background:var(--badbg);color:var(--bad)}.st.ok{background:var(--okbg);color:#166534}
+.st .bar{height:6px;background:#EEF0F4;border-radius:9px;margin-top:8px;overflow:hidden}.st .bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.st .sb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.st .sb button{font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--navy);color:#FBBF24}
+.ec{background:#fff;border-radius:16px;padding:14px 14px 12px;box-shadow:0 1px 3px rgba(11,20,38,.07);border-left:5px solid #CBD2DF}
+.ec.v-ok{border-left-color:var(--ok)}.ec.v-bad{border-left-color:#EF4444}.ec.v-ask{border-left-color:var(--gold)}
+.ec .ti{font-weight:700;font-size:14.5px;line-height:1.35}.ec .dp{font-size:12px;color:var(--muted);margin-top:3px}
+.ec .id{font-size:11px;color:var(--muted);font-weight:600;margin-top:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ec .vd{margin-top:10px;font-weight:800;font-size:13.5px}.v-ok .vd{color:#166534}.v-bad .vd{color:var(--bad)}.v-ask .vd{color:var(--warn)}.v-wait .vd{color:var(--muted);font-weight:700}
+.ec details{margin-top:6px}.ec summary{font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;padding:4px 0}
+.rw{display:flex;gap:9px;font-size:13px;line-height:1.45;padding:6px 0;border-top:1px solid #F0F2F6}
+.rw b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;flex:none;margin-top:1px}
+.rw.ok b{background:var(--okbg);color:#166534}.rw.bad b{background:var(--badbg);color:var(--bad)}.rw.ask b{background:var(--warnbg);color:var(--warn)}.rw.info b{background:#E0E7FF;color:#3730A3}
+.ea{display:flex;gap:8px;margin-top:12px;align-items:center}
+.ea a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:12px;background:var(--grad);color:var(--navy);font-weight:800;font-size:13.5px;text-decoration:none}
+.ea a svg{width:15px;height:15px}.ea .shr svg{width:24px;height:24px}
+.pc{margin:14px 18px 0;background:var(--navy2);color:#CBD5E1;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.6}.pc b{color:#FBBF24}
 @media (max-width:360px){.grid2{grid-template-columns:1fr}.stats b{font-size:17px}.hd h1{font-size:17px}.kv b{font-size:14px}}
 @media (min-width:900px) and (hover:hover){body{padding:24px 0;background:radial-gradient(circle at 50% 0,#22325A,#0B1426 60%)}
   .app{max-width:440px;height:min(920px,calc(100vh - 48px));border-radius:32px;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 10px #15213B}}
@@ -165,6 +193,19 @@ label.chk input:checked+span{color:var(--muted);text-decoration:line-through}
         <button type="button" class="tog" id="tStart" onclick="this.classList.toggle('on')"><span>Startup (DPIIT)</span><i class="sw"></i></button>
       </details>
       </div>
+      <div class="ex">
+        <div class="fh">Firm ki jaankari</div>
+        <div class="hintx" style="margin-top:0">Ek baar bhariye. Isi se har tender ki shartein milayi jaayengi.</div>
+        <div class="grid2" style="margin-top:12px">
+          <div><span class="lbl">Saal ka turnover (lakh mein)</span><input class="field" id="xTurn" type="number" min="0" step="any" inputmode="decimal" placeholder="jaise 120"></div>
+          <div><span class="lbl">Experience (saal)</span><input class="field" id="xExp" type="number" min="0" step="any" inputmode="decimal" placeholder="jaise 5"></div>
+        </div>
+        <div class="hintx">Turnover pichhle 3 saal ka average. 100 lakh = ₹1 Cr.</div>
+        <button type="button" class="tog" id="xMse" onclick="this.classList.toggle('on')"><span>MSE / Udyam registered</span><i class="sw"></i></button>
+        <button type="button" class="tog" id="xStart" onclick="this.classList.toggle('on')"><span>Startup (DPIIT)</span><i class="sw"></i></button>
+        <div class="fh" style="font-size:14px">Ye kaagaz aapke paas hain:</div>
+        <div id="xDocs"></div>
+      </div>
     </div>
     <div class="err" id="pErr"></div>
     <button class="cta" onclick="saveProfile()">Tender Dikhao →</button>
@@ -177,10 +218,14 @@ label.chk input:checked+span{color:var(--muted);text-decoration:line-through}
   <div class="scroll" id="homeScroll">
     <div class="hd">
       <div class="row"><h1>Tender Match<small>GeM · Sarkari tender aapke liye</small></h1></div>
-      <div class="who"><div class="t"><b id="wName"></b><span id="wSub" class="full"></span></div><button onclick="editProfile()">Badlein</button></div>
+      <div class="who"><div class="t"><b id="wName"></b><span id="wSub" class="full"></span><span id="wFirm" class="firmline ex"></span></div><button onclick="editProfile()">Badlein</button></div>
       <div class="stats full"><div><b id="sMatch">0</b><span>Matching</span></div><div><b id="sOk">0</b><span id="sOkL">Eligible</span></div><div><b id="sSoon">0</b><span>7 din mein band</span></div></div>
     </div>
     <div class="steps lk"><b>Aise dekhiye:</b><br>1. Neeche apne kaam par tap karein, shabd copy ho jaayega<br>2. GeM khulega, uske search box mein paste karke search karein</div>
+    <div class="pc lk">💻 <b>Computer par</b> Chrome mein Tender Match extension lagaiye — phir GeM ke tender aur unki shartein (✓ / ✗) yahin is app mein dikhengi.</div>
+    <div class="ws ex" id="ws"></div>
+    <div class="st ex" id="st" style="display:none"></div>
+    <div class="tabs ex" id="ftabs" style="padding:12px 18px 0;margin:0"></div>
     <div class="tools full">
       <div class="search"><svg><use href="#i-search"/></svg><input id="q" placeholder="Tender, vibhag ya shehar khojein" oninput="render()"></div>
       <div class="tabs" id="tabs">
@@ -266,14 +311,16 @@ function fillProfile() {
   $("tMse").classList.toggle("on", !!p.mse); $("tStart").classList.toggle("on", !!p.startup);
   $("more").open = !!p.more;
   $("pBack").style.display = P ? "" : "none"; $("pErr").textContent = "";
+  if (EXT.on) fillFirm();
 }
-function saveProfile() {
+async function saveProfile() {
   const work = $("fWork").value.trim();
   if (terms(work).length === 0) { $("pErr").textContent = "Aap kya kaam karte hain, wo likhiye (jaise: laptop, CCTV)"; $("fWork").focus(); return; }
   const more = $("more").open && (+$("fTurn").value > 0 || +$("fExp").value > 0 || $("tMse").classList.contains("on") || $("tStart").classList.contains("on"));
   P = { work, state: $("fState").value, bud: +$("fBud").value, more, turn: +$("fTurn").value, exp: +$("fExp").value,
         mse: $("tMse").classList.contains("on"), startup: $("tStart").classList.contains("on") };
   localStorage.setItem(KEY_P, JSON.stringify(P));
+  if (EXT.on) { try { await saveFirm(); } catch (e) { $("pErr").textContent = "Firm ki jaankari save nahi hui: " + e.message; return; } }
   history.replaceState({ s: "home" }, ""); go("home"); render(); $("homeScroll").scrollTop = 0;
 }
 function editProfile() { fillProfile(); go("profile", true); }
@@ -350,6 +397,7 @@ function renderLinks() {
 function render() {
   if (!P) return;
   $("wName").textContent = "Aapka kaam: " + P.work;
+  if (EXT.on) return renderExt();
   if (DATA.demo) return renderLinks();
   $("wSub").textContent = (P.state || "Poora India") + " · " + BUD[P.bud][0];
   if (!P.more && tab === "ok") { tab = "all"; document.querySelectorAll("#tabs .tab").forEach(x => x.classList.toggle("on", x.dataset.t === "all")); }
@@ -403,13 +451,137 @@ function shareWA(id) {
   window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
 }
 
+/* ---------- extension mode: app bolta hai, extension peeche GeM par kaam karta hai ---------- */
+const KEY_X = "tm_ext_last";
+const EXT = { on: false, docs: [], firm: null, rid: 0, wait: {} };
+let X = (() => { try { return JSON.parse(localStorage.getItem(KEY_X)) || null; } catch (e) { return null; } })() || { id: 0, word: "", items: [], res: {}, busy: false, text: "", err: "", done: 0, of: 0 };
+X.busy = false; let ftab = "all", pingT = null;
+function extCall(type, data, ms = 8000) {
+  return new Promise((ok, no) => {
+    const rid = ++EXT.rid; EXT.wait[rid] = { ok, no };
+    setTimeout(() => { if (EXT.wait[rid]) { delete EXT.wait[rid]; no(new Error("Extension ne jawab nahi diya")); } }, ms);
+    window.postMessage(Object.assign({ tmx: "req", type, rid }, data || {}), location.origin);
+  });
+}
+addEventListener("message", e => {
+  if (e.source !== window || e.origin !== location.origin || !e.data || e.data.tmx !== "ev") return;
+  const m = e.data;
+  if ((m.type === "reply" || m.type === "err") && EXT.wait[m.rid]) { const w = EXT.wait[m.rid]; delete EXT.wait[m.rid]; m.type === "reply" ? w.ok(m) : w.no(new Error(m.text)); return; }
+  if (m.type === "ev" && m.id === X.id) onEv(m);
+});
+function saveX() { localStorage.setItem(KEY_X, JSON.stringify(Object.assign({}, X, { busy: false }))); }
+function onEv(m) {
+  if (m.ev === "step") { X.text = m.text; if (m.of) { X.done = m.done; X.of = m.of; } }
+  else if (m.ev === "list") { for (const it of m.items) if (!X.items.some(y => y.no === it.no)) X.items.push(it); X.text = X.items.length + " tender mile…"; }
+  else if (m.ev === "res") { X.res[m.no] = m.res; X.done = Object.keys(X.res).length; }
+  else if (m.ev === "done") { X.busy = false; X.err = ""; X.text = m.stopped ? "Rok diya." : !m.count ? "GeM par \"" + X.word + "\" ka koi chalu tender nahi mila." : m.count + " tender mile" + (m.checked < m.count ? ", pehle " + m.checked + " ki shartein milayi" : ", sabki shartein milayi") + "."; stopPing(); }
+  else if (m.ev === "fail") { X.busy = false; X.err = m.text; X.text = ""; stopPing(); }
+  saveX(); renderExt();
+}
+function stopPing() { clearInterval(pingT); pingT = null; }
+async function runSearch(word) {
+  if (X.busy) return;
+  X = { id: 0, word, items: [], res: {}, busy: true, text: "Shuru kar rahe hain…", err: "", done: 0, of: 0 };
+  ftab = "all"; renderExt();
+  try {
+    const r = await extCall("search", { word, pages: 2 });
+    if (!r.ok) throw new Error("Search shuru nahi hua");
+    X.id = r.id;
+    stopPing(); pingT = setInterval(() => window.postMessage({ tmx: "req", type: "ping" }, location.origin), 15000);
+  } catch (e) { X.busy = false; X.err = "Extension se baat nahi ho paayi. Chrome mein extension chalu hai? Page dobara kholiye."; }
+  saveX(); renderExt();
+}
+function firmText(f) {
+  if (!f) return "Firm ki jaankari nahi bhari — Badlein dabaiye";
+  const a = [];
+  if (f.turn != null) a.push("Turnover " + (f.turn >= 100 ? "₹" + +(f.turn / 100).toFixed(2) + " Cr" : "₹" + f.turn + " L"));
+  if (f.exp != null) a.push(f.exp + " saal");
+  if (f.mse) a.push("MSE"); if (f.startup) a.push("Startup");
+  a.push((f.docs || []).length + " kaagaz");
+  return "Firm: " + a.join(" · ");
+}
+function parseEnd(s) {
+  const m = String(s || "").match(/(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?)?/i); if (!m) return null;
+  let h = +(m[4] || 23), mi = +(m[5] || 59); if (m[6]) { h = h % 12 + (/pm/i.test(m[6]) ? 12 : 0); }
+  return new Date(+m[3], +m[2] - 1, +m[1], h, mi);
+}
+const VD = { ok: ["✅ Sab shartein poori dikh rahi hain", 0], ask: ["⚠ Kuch baatein khud dekhni hongi", 1], wait: ["⏳ Shartein padh rahe hain…", 2], err: ["⚠ PDF nahi padh paaye — GeM par khud dekhiye", 3], bad: ["❌ Kuch shartein poori nahi", 4] };
+const vOf = it => { const r = X.res[it.no]; return !r ? "wait" : r.err ? "err" : r.verdict; };
+function renderExt() {
+  if (!EXT.on || !P) return;
+  $("wFirm").textContent = firmText(EXT.firm);
+  $("ws").innerHTML = `<div class="wl">Apna kaam chuniye — GeM par dhoondh kar shartein mila denge:</div>` +
+    searches().map(([w, k]) => `<button data-k="${esc(k)}"${X.busy ? " disabled" : ""}><svg><use href="#i-search"/></svg>${esc(w)}</button>`).join("");
+  $("ws").querySelectorAll("button").forEach(b => b.onclick = () => runSearch(b.dataset.k));
+  const st = $("st");
+  if (X.busy || X.err || X.text) {
+    st.style.display = ""; st.className = "st ex" + (X.err ? " bad" : !X.busy && X.items.length ? " ok" : "");
+    const pct = X.of ? Math.round(X.done / X.of * 100) : X.items.length ? 8 : 3;
+    st.innerHTML = (X.word ? `<b>"${esc(X.word)}"</b> — ` : "") + esc(X.err || X.text) +
+      (X.busy ? `<div class="bar"><i style="width:${pct}%"></i></div>` : "") +
+      `<div class="sb">${X.busy ? `<button id="xStop">Rok do</button>` : ""}${X.err ? `<button id="xShow">GeM window dikhao</button>` : ""}</div>`;
+    if ($("xStop")) $("xStop").onclick = () => extCall("stop").catch(() => {});
+    if ($("xShow")) $("xShow").onclick = () => extCall("showGem").catch(() => {});
+  } else st.style.display = "none";
+  const cnt = { all: X.items.length, ok: 0, ask: 0, bad: 0 };
+  X.items.forEach(it => { const v = vOf(it); if (v === "ok") cnt.ok++; else if (v === "bad") cnt.bad++; else if (v === "ask" || v === "err") cnt.ask++; });
+  $("ftabs").innerHTML = X.items.length ? [["all", "Sab"], ["ok", "✅ Bhar sakte"], ["ask", "⚠ Dekhna hai"], ["bad", "❌ Nahi"]]
+    .map(([k, l]) => `<button class="tab${ftab === k ? " on" : ""}" data-f="${k}">${l} (${cnt[k]})</button>`).join("") : "";
+  $("ftabs").querySelectorAll(".tab").forEach(b => b.onclick = () => { ftab = b.dataset.f; renderExt(); });
+  let rows = X.items.filter(it => { const v = vOf(it); return ftab === "all" || v === ftab || (ftab === "ask" && v === "err"); });
+  rows = rows.map(it => ({ it, v: vOf(it), e: parseEnd(it.end) })).filter(x => !x.e || x.e > Date.now())
+    .sort((a, b) => VD[a.v][1] - VD[b.v][1] || (a.e || 0) - (b.e || 0));
+  $("list").innerHTML = rows.length ? rows.map(ecard).join("") : !X.busy && X.items.length ? `<div class="empty">Is khaane mein koi tender nahi.</div>` :
+    !X.busy && !X.err && !X.text ? `<div class="empty">Upar apne kaam ka button dabaiye.<br>App GeM par tender dhoondh kar har tender ki shartein aapki firm se milayega.</div>` : "";
+  $("list").querySelectorAll(".shr").forEach(b => b.onclick = () => shareX(b.dataset.no));
+}
+function ecard({ it, v, e }) {
+  const r = X.res[it.no], days = e ? Math.ceil((e - Date.now()) / 864e5) : null;
+  const dl = days == null ? "" : days <= 1 ? `<span class="b bad">⏰ Aaj/kal band</span>` : days <= 7 ? `<span class="b warn">⏰ ${days} din baaki</span>` : `<span class="b">${days} din baaki</span>`;
+  const rows = r && r.rows ? r.rows.map(([k, t]) => `<div class="rw ${k}"><b>${k === "ok" ? "✓" : k === "bad" ? "✗" : k === "ask" ? "?" : "•"}</b><span>${esc(t)}</span></div>`).join("") : "";
+  return `<div class="ec v-${v === "err" ? "ask" : v}">
+    <div class="ti">${esc(it.title || it.no)}</div>
+    ${it.dept ? `<div class="dp">${esc(it.dept)}</div>` : ""}
+    <div class="id">${esc(it.no)}${it.qty ? " · Qty " + esc(it.qty) : ""} ${dl}</div>
+    <div class="vd">${esc(r && r.err ? "⚠ " + r.err : VD[v][0])}</div>
+    ${rows ? `<details${v === "bad" || v === "ok" ? "" : " open"}><summary>Shartein dekhiye</summary>${rows}<div class="hintx">Bharne se pehle ATC / attachment ek baar zaroor padh lein.</div></details>` : ""}
+    <div class="ea">${it.href ? `<a href="${esc(it.href)}" target="_blank" rel="noopener">GeM par tender kholein <svg><use href="#i-ext"/></svg></a>` : ""}
+      <button class="shr" data-no="${esc(it.no)}" title="WhatsApp share"><svg><use href="#i-wa"/></svg></button></div>
+  </div>`;
+}
+function shareX(no) {
+  const it = X.items.find(x => x.no === no); if (!it) return;
+  const msg = "📢 Tender: " + (it.title || it.no) + (it.dept ? "\n🏢 " + it.dept : "") + (it.end ? "\n⏰ Last date: " + it.end : "") + "\n🔖 No.: " + it.no + (it.href ? "\n\n" + it.href : "") + "\n\n— Tender Match";
+  window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+}
+function fillFirm() {
+  const f = EXT.firm || { docs: [] };
+  $("xTurn").value = f.turn == null ? "" : f.turn; $("xExp").value = f.exp == null ? "" : f.exp;
+  $("xMse").classList.toggle("on", !!f.mse); $("xStart").classList.toggle("on", !!f.startup);
+  $("xDocs").innerHTML = EXT.docs.map(d => `<label class="dk"><input type="checkbox" value="${esc(d.key)}"${(f.docs || []).includes(d.key) ? " checked" : ""}><span>${esc(d.label)}</span></label>`).join("");
+}
+async function saveFirm() {
+  const n = id => $(id).value.trim() === "" ? null : Math.max(0, +$(id).value);
+  const firm = { turn: n("xTurn"), exp: n("xExp"), mse: $("xMse").classList.contains("on"), startup: $("xStart").classList.contains("on"),
+    docs: [...$("xDocs").querySelectorAll("input:checked")].map(i => i.value) };
+  const r = await extCall("setFirm", { firm }); EXT.firm = r.firm;
+  extCall("setWork", { work: P.work }).catch(() => {});
+}
+async function detectExt() {
+  if (!document.documentElement.dataset.tmxExt) return false;
+  try { const r = await extCall("info", {}, 4000); EXT.on = true; EXT.docs = r.docs; EXT.firm = r.firm; return true; } catch (e) { return false; }
+}
+
 /* ---------- start ---------- */
 (async function start() {
   try { DATA = await (await fetch("tenders.json", { cache: "no-cache" })).json(); DATA.tenders.forEach(prep); }
   catch (e) { $("list").innerHTML = '<div class="empty">Tender list load nahi hui. Internet check karke dobara kholiye.</div>'; }
   try { P = JSON.parse(localStorage.getItem(KEY_P)); } catch (e) { P = null; }
   if (P && !P.work) P = null;
+  await detectExt();
+  document.body.classList.toggle("ext", EXT.on);
   document.body.classList.toggle("link", !!DATA.demo);
+  if (EXT.on && P && !EXT.firm) { fillProfile(); go("profile"); $("pErr").textContent = "Shartein milane ke liye firm ki jaankari bhariye."; return; }
   $("note").textContent = DATA.demo ? "" :
     DATA.updated ? "GeM se list update hui: " + new Date(DATA.updated).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
   $("tabBig").style.display = DATA.tenders.some(t => t.value) ? "" : "none";
